@@ -1,0 +1,158 @@
+"""Generate one search-friendly page per stock, plus sitemap.xml and robots.txt.
+
+Usage: python3 build_pages.py <site_dir> <base_url>
+Reads stocks.json, auto.json and reports.json from site_dir. Writes stock/<ticker>/index.html,
+sitemap.xml, robots.txt, and fills the <!--POPULAR--> and <!--HEADEXTRA--> slots in index.html.
+"""
+import json, os, sys, html, datetime
+
+site, base = sys.argv[1], sys.argv[2].rstrip("/")
+stocks = json.load(open(os.path.join(site, "stocks.json")))
+auto = json.load(open(os.path.join(site, "auto.json")))
+reports = json.load(open(os.path.join(site, "reports.json")))
+meta = auto.get("_meta", {})
+ALIAS = {"GOOG": "GOOGL"}
+E = html.escape
+EXC = [("t", "Tobacco"), ("a", "Alcohol"), ("g", "Gambling"), ("w", "Weapons & firearms"), ("f", "Fossil fuels")]
+IND = {"E": ["Carbon footprint", "Clean energy", "Waste management", "Resource use"],
+       "S": ["Labor standards", "Employee treatment", "Human & consumer rights", "Diversity & community"],
+       "G": ["Board accountability", "Transparency", "Executive pay", "Anti-corruption"]}
+PN = {"E": "Environmental", "S": "Social", "G": "Governance"}
+FULL = {"g": 92, "w": 58, "c": 20}
+AUTOP = {"k": 75, "w": 50, "c": 20}
+LABEL = {"g": "Good", "k": "No red flag", "w": "Watch", "c": "Concern", "n": "Not checked"}
+
+def grade(o):
+    return "A" if o >= 80 else "B" if o >= 68 else "C" if o >= 55 else "D" if o >= 40 else "F"
+def tone(v):
+    return "g" if v >= 68 else "w" if v >= 50 else "c"
+def slug(t):
+    return t.lower().replace(".", "-")
+def fmt_t(n):
+    return f"{n / 1e6:.0f} million" if n >= 1e7 else f"{n / 1e6:.1f} million" if n >= 1e6 else f"{round(n / 1000):,},000"
+
+def full_report(t):
+    r = reports.get(t) or reports.get(ALIAS.get(t, ""))
+    if not r:
+        return None
+    sc = {}
+    for k in "ESG":
+        v = [FULL[i[0]] for i in r[k] if i[0] != "n"]
+        sc[k] = round(sum(v) / len(v)) if v else None
+    ps = [v for v in sc.values() if v is not None]
+    o = round(sum(ps) / len(ps))
+    rows = {k: [(i[0], IND[k][n], i[1] if i[0] != "n" else "Not yet checked.") for n, i in enumerate(r[k])] for k in "ESG"}
+    return {"o": o, "gr": grade(o), "sc": sc, "rows": rows, "sum": r.get("sum", ""), "news": r.get("news"),
+            "src": r.get("src", []), "kind": "Researched report", "as": r.get("as", "")}
+
+def auto_report(t):
+    a = auto.get(t)
+    if not a:
+        return None
+    ec, tn, it = a["e"][0], a["e"][1], a["e"][2]
+    yr = meta.get("epa_year", "")
+    if ec == "n":
+        et = "Runs heavy-industry operations, but we could not match its facilities in EPA emissions data yet."
+    elif not tn:
+        et = "No US facilities large enough to report emissions to the EPA (25,000+ tonnes a year)."
+    else:
+        et = f"EPA records about {fmt_t(tn)} tonnes of direct greenhouse gas emissions from its US facilities in {yr}"
+        if it is not None:
+            et += f", roughly {it:,} tonnes per $1M of revenue"
+        et += {"k": ", which is low for its size.", "w": ", a moderately high level.", "c": ", among the highest levels."}[ec]
+    rd, late, aud, lst = a["g"]
+    g = [("c", f"Restated past financial results in an SEC filing ({rd}).") if rd else ("k", "No restatements of financial results since 2021."),
+         ("c", f"Filed {late} notices that its annual or quarterly reports would be late, since 2023.") if late >= 2 else ("w", "Filed 1 notice that a required report would be late, since 2023.") if late == 1 else ("k", "Annual and quarterly reports filed on time since 2023."),
+         ("w", f"Changed auditors {aud} times since 2023.") if aud >= 2 else ("k", "No repeated auditor changes since 2023."),
+         ("c", f"Received {lst} stock-exchange notices about breaking listing rules since 2024.") if lst >= 2 else ("w", "Received a stock-exchange notice about breaking listing rules since 2024.") if lst == 1 else ("k", "No stock-exchange rule notices since 2024.")]
+    names = ["Restatements", "Filing on time", "Auditor changes", "Exchange notices"]
+    rows = {"E": [(ec, "Direct emissions", et)], "S": [("n", "Labor & safety", "Coming soon: OSHA workplace safety and labor case records.")],
+            "G": [(s, names[i], txt) for i, (s, txt) in enumerate(g)]}
+    sc = {}
+    for k in "ESG":
+        v = [AUTOP[s] for s, _, _ in rows[k] if s != "n"]
+        sc[k] = round(sum(v) / len(v)) if v else None
+    ps = [v for v in sc.values() if v is not None]
+    o = round(sum(ps) / len(ps))
+    return {"o": o, "gr": grade(o), "sc": sc, "rows": rows, "sum": "", "news": None, "src": [], "kind": "Automatic score",
+            "as": meta.get("date", ""), "cik": a.get("c"), "x": a.get("x", "")}
+
+CSS = """:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1411);--ink:light-dark(#0f201b,#e7f0ec);--mute:light-dark(#566a63,#9db1aa);--line:light-dark(#dde6e2,#22322d);--panel:light-dark(#f5f9f7,#111c19);--band:#00463c;--g:light-dark(#1a8f4c,#52cc8a);--gb:light-dark(#e2f4e9,#14301f);--w:light-dark(#a86a12,#e5ab4e);--wb:light-dark(#fbefd9,#33281a);--c:light-dark(#cc4330,#ff806b);--cb:light-dark(#fde5df,#3a1d18)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+a{color:light-dark(#00463c,#86dbb8)}h1,h2{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.top{background:var(--band);color:#fff;padding:18px max(5vw,16px)}.top a{color:#e6f5c8;font-weight:600;text-decoration:none}
+main{max-width:820px;margin:0 auto;padding:28px max(5vw,16px) 48px}h1{font-size:clamp(28px,4vw,40px)}
+.sub{color:var(--mute);margin:8px 0 20px}.v{display:flex;gap:16px;align-items:center;margin:0 0 8px}
+.gb{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font:700 34px "Inter Tight",sans-serif;flex:none}
+.gb.g{background:var(--gb);color:var(--g)}.gb.w{background:var(--wb);color:var(--w)}.gb.c{background:var(--cb);color:var(--c)}.gb.au{background:transparent;border:2px solid currentColor}
+.note{background:var(--wb);color:var(--w);border-radius:10px;padding:10px 14px;margin:16px 0}
+.warn{background:var(--cb);color:var(--c);border-radius:10px;padding:10px 14px;margin:16px 0}
+section{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px;margin-top:14px}h2{font-size:20px}
+ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;align-items:start}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px;justify-self:start}
+.chip.g,.chip.k{background:var(--gb);color:var(--g)}.chip.w{background:var(--wb);color:var(--w)}.chip.c{background:var(--cb);color:var(--c)}.chip.n{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+li p{margin:0;font-size:15px;color:var(--mute)}.btn{display:inline-block;margin-top:20px;background:var(--band);color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;text-decoration:none}
+.small{font-size:14px;color:var(--mute)}@media(max-width:600px){li{grid-template-columns:minmax(0,1fr)}}"""
+
+def page(s, rep):
+    t, name, sector, industry, price, cap = s[0], s[1], s[2], s[3], s[4], s[5]
+    url = f"{base}/stock/{slug(t)}/"
+    flags = sorted(set((s[6] or "") + ((auto.get(t) or {}).get("x") or "")))
+    fl_names = [n for k, n in EXC if k in flags]
+    title = f"Is {name} ({t}) an Ethical Stock? Values Rating | Rooted"
+    if rep:
+        desc = f"{name} ({t}) gets a {rep['gr']} ({rep['o']}/100) on Rooted's ethical stock screener. " + (rep["sum"] or "See environmental and governance red flags from EPA and SEC records.")
+    else:
+        desc = f"Check {name} ({t}) against your values: environmental, social and governance red flags and industry exclusions."
+    desc += (" Flagged: " + ", ".join(fl_names) + ".") if fl_names else ""
+    parts = [f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+             f"<title>{E(title)}</title><meta name=\"description\" content=\"{E(desc[:300])}\"><link rel=\"canonical\" href=\"{url}\">",
+             f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc[:300])}"><meta property="og:url" content="{url}">',
+             '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">',
+             '<link rel="stylesheet" href="/assets/stock.css"></head><body>',
+             '<header class="top"><a href="/">Rooted · Ethical stock screener</a></header><main>',
+             f"<h1>Is {E(name)} an ethical stock?</h1>",
+             f'<p class="sub">{E(t)} · {E(industry or sector or "Stock")}' + (f" · ${price:,.2f}" if price is not None else "") + "</p>"]
+    if rep:
+        au = rep["kind"] == "Automatic score"
+        parts.append(f'<div class="v"><span class="gb {tone(rep["o"])}{" au" if au else ""}">{rep["gr"]}</span><div><b>{rep["o"]}/100 · {rep["kind"]}</b><br><span class="small">'
+                     + (E(rep["sum"]) if rep["sum"] else "Built from EPA and SEC records. It catches red flags but can't prove good practices, so the top automatic grade is B.") + "</span></div></div>")
+        if rep.get("news"):
+            parts.append(f'<p class="note">{E(rep["news"])}</p>')
+        for k in "ESG":
+            v = rep["sc"][k]
+            head = f"<h2>{PN[k]}" + (f" · {v}/100" if v is not None else " · not checked yet") + "</h2>"
+            items = "".join(f'<li><span class="chip {st}">{E(lab)}</span><p>{E(txt)}</p></li>' for st, lab, txt in rep["rows"][k])
+            parts.append(f"<section>{head}<ul>{items}</ul></section>")
+    parts.append("<section><h2>Industry exclusions</h2><ul>" + "".join(
+        f'<li><span class="chip {"c" if k in flags else "n"}">{n}</span><p>{"Flagged by its industry classification." if k in flags else "No match in our industry screen."}</p></li>' for k, n in EXC) + "</ul></section>")
+    if rep and rep["src"]:
+        parts.append("<section><h2>Sources</h2><ul>" + "".join(f'<li><span class="chip n">Source</span><p><a href="{E(u)}" rel="nofollow noopener">{E(d)}</a></p></li>' for d, u in rep["src"]) + "</ul></section>")
+    parts.append(f'<a class="btn" href="/#{slug(t)}">Open {E(t)} in the screener →</a>')
+    parts.append(f'<p class="small" style="margin-top:28px">Updated {E(rep["as"] if rep else meta.get("date", ""))}. Rooted is for information only and is not investment advice.</p></main></body></html>')
+    return "".join(parts)
+
+os.makedirs(os.path.join(site, "assets"), exist_ok=True)
+open(os.path.join(site, "assets", "stock.css"), "w").write(CSS)
+urls = [base + "/"]
+for s in stocks:
+    t = s[0]
+    rep = full_report(t) or auto_report(t)
+    d = os.path.join(site, "stock", slug(t))
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "index.html"), "w").write(page(s, rep))
+    urls.append(f"{base}/stock/{slug(t)}/")
+today = datetime.date.today().isoformat()
+with open(os.path.join(site, "sitemap.xml"), "w") as f:
+    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    f.writelines(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls)
+    f.write("</urlset>\n")
+open(os.path.join(site, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
+popular = sorted(stocks, key=lambda s: -(s[5] or 0))[:120]
+links = " · ".join(f'<a href="/stock/{slug(s[0])}/">{E(s[1])}</a>' for s in popular)
+ip = os.path.join(site, "index.html")
+ih = open(ip).read()
+ih = ih.replace("<!--POPULAR-->", f'<div class="in" style="display:block;margin-bottom:24px"><h3>Popular stocks</h3><p style="max-width:none">{links}</p></div>')
+ih = ih.replace("<!--HEADEXTRA-->", f'<link rel="canonical" href="{base}/"><meta property="og:title" content="Rooted: ethical stock screener"><meta property="og:url" content="{base}/">')
+open(ip, "w").write(ih)
+print(len(urls) - 1, "stock pages written")
