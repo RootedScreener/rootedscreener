@@ -33,6 +33,9 @@ python3 scripts/epa_parents.py "$D/epa" "$D/epa/parents.json"
 echo "== Labor Department data (OSHA safety, wage and hour)"
 python3 scripts/fetch_dol.py "$D/dol" || echo "Labor Department step failed; continuing without it"
 
+echo "== Countries where companies list subsidiaries (SEC Exhibit 21)"
+python3 scripts/fetch_ex21.py "$D/sec/submissions.jsonl" "$D/dol/ex21" || echo "Exhibit 21 step failed; continuing without it"
+
 echo "== Scores and pages"
 export PRICE_DATE="$(date -d yesterday +%m/%d/%Y)"
 python3 scripts/build_auto.py "$D" "$O/stocks.json" "$O/auto.json"

@@ -2,7 +2,7 @@
 
 Usage: python3 -I build_stocks.py <data_dir> <out_file>
 Each output line is one record: [ticker, name, sector, industry, price, market_cap_millions, flags, flag_basis]
-flags: string of keys t=tobacco a=alcohol g=gambling w=weapons f=fossil fuels
+flags: string of keys t=tobacco a=alcohol g=gambling w=weapons f=fossil fuels m=mining
 flag_basis: "i" = flagged from industry classification, "k" = from the starter list of known companies
 """
 import json, re, sys, os
@@ -13,7 +13,7 @@ for ex in ("nasdaq", "nyse", "amex"):
     with open(os.path.join(data_dir, ex + ".json")) as f:
         rows += json.load(f)
 
-SKIP_NAME = re.compile(r"\b(warrants?|units?|rights?|preferred|depositary shares? each|notes? due|subordinated|debentures?|perpetual|%)\b", re.I)
+SKIP_NAME = re.compile(r"\b(warrants?|units?|rights?|preferred|(?<!american )depositary shares? each|notes? due|subordinated|debentures?|perpetual|%)\b", re.I)
 SUFFIX = re.compile(r"\s+(class [a-c] )?(common stock|common shares|ordinary shares|american depositary shares|american depository shares|ads|shares of beneficial interest|common units).*$", re.I)
 
 # Industry classifications that clearly mean a business line
@@ -23,6 +23,8 @@ IND_FLAGS = {
     "Oil Refining/Marketing": "f", "Oil/Gas Transmission": "f", "Oilfield Services/Equipment": "f",
     "Oil and Gas Field Machinery": "f",
     "Ordnance And Accessories": "w",
+    "Metal Mining": "m", "Precious Metals": "m", "Other Metals and Minerals": "m",
+    "Mining & Quarrying of Nonmetallic Minerals (No Fuels)": "m",
 }
 # Starter list of well-known companies whose main business falls in a category
 KNOWN = {
@@ -55,6 +57,8 @@ for r in rows:
     flags, basis = set(), ""
     if r["industry"] in IND_FLAGS:
         flags.add(IND_FLAGS[r["industry"]]); basis = "i"
+    if r["industry"] == "Coal Mining":
+        flags.add("m")
     if t in known:
         flags |= known[t]; basis = "k"
     out_rows.append([t, clean, r["sector"] or "", (r["industry"] or "").strip(), price, cap,

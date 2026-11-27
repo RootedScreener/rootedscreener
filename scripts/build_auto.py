@@ -48,6 +48,7 @@ def sic_flags(sic):
     if 2100 <= n <= 2199: f += "t"
     if n in (2082, 2084, 2085, 5181, 5182): f += "a"
     if 3480 <= n <= 3489 or 3760 <= n <= 3769 or n == 3795: f += "w"
+    if 1000 <= n <= 1099 or 1220 <= n <= 1241 or 1400 <= n <= 1499: f += "m"
     if 1220 <= n <= 1241 or n in (1311, 1321, 1381, 1382, 1389, 2911, 2990, 4922, 4923, 5171, 5172) or 4610 <= n <= 4619: f += "f"
     return f
 
@@ -155,6 +156,14 @@ for s in stocks:
         sdata = [o[0], o[1], o[2], round(o[3]), o[4]] if o else [0, 0, 0, 0, 0]
         sdata += [round(w[0]), int(w[1]), round(w[2]), w[3], w[4]] if w else [0, 0, 0, 0, 0]
     out[t] = {"c": r["cik"], "e": e, "g": g, "s": sdata, "sic": f"{r['sic']} {r['sicd']}" if r.get("sic") else "", "x": sic_flags(r.get("sic"))}
+    k = r.get("k")
+    if k:
+        try:
+            ex = json.load(open(os.path.join(d, "dol", "ex21", k[2] + ".json")))
+            if ex.get("ok") and ex.get("c"):
+                out[t]["n"] = [ex["c"], k[0], k[1]]
+        except Exception:
+            pass
 
 import datetime
 today = datetime.date.today().strftime("%m/%d/%Y")

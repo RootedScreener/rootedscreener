@@ -18,14 +18,24 @@ def notes_of(t):
         n = NOTES.get(n)
     return n if isinstance(n, dict) and isinstance(n.get("notes"), list) else None
 ALIAS = {"GOOG": "GOOGL"}
+TIES = reports.get("_ties", {})
+TSRC = reports.get("_tsrc", {})
+def tie_of(t):
+    v = TIES.get(t)
+    if isinstance(v, str):
+        v = TIES.get(v)
+    return v if isinstance(v, list) else None
 E = html.escape
-EXC = [("t", "Tobacco"), ("a", "Alcohol"), ("g", "Gambling"), ("w", "Weapons & firearms"), ("f", "Fossil fuels")]
+EXC = [("t", "Tobacco"), ("a", "Alcohol"), ("g", "Gambling"), ("w", "Weapons & firearms"), ("f", "Fossil fuels"), ("m", "Mining"), ("z", "Conflict-zone ties")]
 IND = {"E": ["Carbon footprint", "Clean energy", "Waste management", "Resource use"],
        "S": ["Labor standards", "Employee treatment", "Human & consumer rights", "Diversity & community"],
        "G": ["Board accountability", "Transparency", "Executive pay", "Anti-corruption"]}
 PN = {"E": "Environmental", "S": "Social", "G": "Governance"}
 FULL = {"g": 92, "w": 58, "c": 20}
 AUTOP = {"k": 75, "w": 50, "c": 20}
+NOTE_PILLAR = {"Carbon footprint": "E", "Clean energy": "E", "Fossil fuel financing": "E", "Human & consumer rights": "S", "Consumer rights": "S",
+               "Community impact": "S", "Employee treatment": "S", "Labor standards": "S", "Board accountability": "G", "Executive pay": "G",
+               "Regulatory record": "G", "Transparency": "G", "Anti-corruption": "G"}
 LABEL = {"g": "Good", "k": "No red flag", "w": "Watch", "c": "Concern", "n": "Not checked"}
 
 def grade(o):
@@ -92,9 +102,17 @@ def auto_report(t):
         srows = [("n", "Labor & safety", "Coming soon: OSHA workplace safety and labor case records.")]
     rows = {"E": [(ec, "Direct emissions", et)], "S": srows,
             "G": [(s, names[i], txt) for i, (s, txt) in enumerate(g)]}
+    extra = {"E": [], "S": [], "G": []}
+    nt = notes_of(t)
+    NP = {"g": 92, "w": 50, "c": 20}
+    if nt:
+        for n in nt["notes"]:
+            k = NOTE_PILLAR.get(n[1])
+            if k and n[0] in NP:
+                extra[k].append(NP[n[0]])
     sc = {}
     for k in "ESG":
-        v = [AUTOP[s] for s, _, _ in rows[k] if s != "n"]
+        v = [AUTOP[s] for s, _, _ in rows[k] if s != "n"] + extra[k]
         sc[k] = round(sum(v) / len(v)) if v else None
     ps = [v for v in sc.values() if v is not None]
     o = round(sum(ps) / len(ps))
@@ -123,7 +141,8 @@ def page(s, rep):
     t, name, sector, industry, price, cap = s[0], s[1], s[2], s[3], s[4], s[5]
     url = f"{base}/stock/{slug(t)}/"
     nt = notes_of(t)
-    flags = sorted(set((s[6] or "") + ((auto.get(t) or {}).get("x") or "") + ((nt or {}).get("x") if isinstance((nt or {}).get("x"), str) else "")))
+    tie = tie_of(t)
+    flags = sorted(set((s[6] or "") + ((auto.get(t) or {}).get("x") or "") + ((nt or {}).get("x") if isinstance((nt or {}).get("x"), str) else "") + ("z" if tie else "")))
     fl_names = [n for k, n in EXC if k in flags]
     title = f"Is {name} ({t}) an Ethical Stock? Values Rating | Ethical Stock Check"
     if rep:
@@ -143,7 +162,7 @@ def page(s, rep):
     if rep:
         au = rep["kind"] == "Automatic score"
         parts.append(f'<div class="v"><span class="gb {tone(rep["o"])}{" au" if au else ""}">{rep["gr"]}</span><div><b>{rep["o"]}/100 · {rep["kind"]}</b><br><span class="small">'
-                     + (E(rep["sum"]) if rep["sum"] else "Built from EPA and SEC records. It catches red flags but can't prove good practices, so the top automatic grade is B.") + "</span></div></div>")
+                     + (E(rep["sum"]) if rep["sum"] else "Built from EPA and SEC records. It catches red flags but can't prove good practices, so the top automatic grade is B. Any research notes below are counted in the score.") + "</span></div></div>")
         if rep.get("news"):
             parts.append(f'<p class="note">{E(rep["news"])}</p>')
         if nt and rep["kind"] == "Automatic score":
@@ -154,8 +173,19 @@ def page(s, rep):
             head = f"<h2>{PN[k]}" + (f" · {v}/100" if v is not None else " · not checked yet") + "</h2>"
             items = "".join(f'<li><span class="chip {st}">{E(lab)}</span><p>{E(txt)}</p></li>' for st, lab, txt in rep["rows"][k])
             parts.append(f"<section>{head}<ul>{items}</ul></section>")
+    if tie:
+        parts.append("<section><h2>Conflict-zone ties</h2><ul>" + "".join(f'<li><span class="chip c">{E(TSRC.get(l, [l])[0])}</span><p>{E(txt)}</p></li>' for l, txt in tie) + "</ul>"
+                     + "<p class=\"small\" style=\"margin-top:10px\">Sources: " + " · ".join(f'<a href="{E(TSRC[l][1])}" rel="nofollow noopener">{E(TSRC[l][2])}</a>' for l in dict.fromkeys(l for l, _ in tie) if l in TSRC) + "</p></section>")
+    cn = (auto.get(t) or {}).get("n")
+    if isinstance(cn, list) and cn and cn[0]:
+        parts.append(f"<section><h2>Where {E(name)} operates</h2><p class=\"small\">Countries named in the subsidiary list (Exhibit 21) of its {E(str(cn[2])[:4])} {E(cn[1])}. Companies only have to list their main subsidiaries, so this can be incomplete.</p><p>"
+                     + E(", ".join(cn[0])) + "</p></section>")
+    def exc_txt(k):
+        if k not in flags:
+            return "Not on the official lists we check." if k == "z" else "No match in our industry screen."
+        return "On an official list. See Conflict-zone ties above." if k == "z" else "Flagged by its industry classification."
     parts.append("<section><h2>Industry exclusions</h2><ul>" + "".join(
-        f'<li><span class="chip {"c" if k in flags else "n"}">{n}</span><p>{"Flagged by its industry classification." if k in flags else "No match in our industry screen."}</p></li>' for k, n in EXC) + "</ul></section>")
+        f'<li><span class="chip {"c" if k in flags else "n"}">{n}</span><p>{E(exc_txt(k))}</p></li>' for k, n in EXC) + "</ul></section>")
     if rep and rep["src"]:
         parts.append("<section><h2>Sources</h2><ul>" + "".join(f'<li><span class="chip n">Source</span><p><a href="{E(u)}" rel="nofollow noopener">{E(d)}</a></p></li>' for d, u in rep["src"]) + "</ul></section>")
     parts.append(f'<a class="btn" href="/#{slug(t)}">Open {E(t)} in the screener →</a>')

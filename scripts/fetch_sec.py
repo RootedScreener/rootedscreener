@@ -1,7 +1,7 @@
 """Fetch SEC submissions for every stock in stocks.json and keep only what the scoring needs.
 
 Usage: python3 -I fetch_sec.py <stocks.json> <company_tickers_exchange.json> <out.jsonl>
-Output: one JSON object per line: {t, cik, name, sic, sicd, f: [[form, date, items], ...]} (filings since 2021)
+Output: one JSON object per line: {t, cik, name, sic, sicd, f: [[form, date, items], ...], k: [form, date, accession] of latest annual report}
 Resumable: tickers already in out.jsonl are skipped.
 """
 import json, sys, time, threading, urllib.request, os
@@ -52,6 +52,10 @@ def get(t, cik):
             r = d["filings"]["recent"]
             f = [[fo, dt, it] for fo, dt, it in zip(r["form"], r["filingDate"], r.get("items", [""] * len(r["form"]))) if dt >= "2021-01-01"]
             rec = {"t": t, "cik": cik, "name": d.get("name"), "sic": d.get("sic"), "sicd": d.get("sicDescription"), "f": f}
+            for fo, dt, acc in zip(r["form"], r["filingDate"], r["accessionNumber"]):
+                if fo in ("10-K", "20-F", "40-F", "10-K405"):
+                    rec["k"] = [fo, dt, acc]
+                    break
             cache[cik] = rec
             with lock:
                 out.write(json.dumps(rec) + "\n")
