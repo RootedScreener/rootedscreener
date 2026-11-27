@@ -101,10 +101,10 @@ def auto_report(t):
     return {"o": o, "gr": grade(o), "sc": sc, "rows": rows, "sum": "", "news": None, "src": [], "kind": "Automatic score",
             "as": meta.get("date", ""), "cik": a.get("c"), "x": a.get("x", "")}
 
-LEAF = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V11" stroke="#e6f5c8" stroke-width="2.2" stroke-linecap="round"/><path d="M12 13C12 7 7 4 3 4c0 5 3 9 9 9Z" fill="#e6f5c8"/><path d="M12 11c0-4 3-7 8-7 0 4-3 7-8 7Z" fill="#9fdcbf"/></svg>'
-CSS = """:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1411);--ink:light-dark(#0f201b,#e7f0ec);--mute:light-dark(#566a63,#9db1aa);--line:light-dark(#dde6e2,#22322d);--panel:light-dark(#f5f9f7,#111c19);--band:#00463c;--g:light-dark(#1a8f4c,#52cc8a);--gb:light-dark(#e2f4e9,#14301f);--w:light-dark(#a86a12,#e5ab4e);--wb:light-dark(#fbefd9,#33281a);--c:light-dark(#cc4330,#ff806b);--cb:light-dark(#fde5df,#3a1d18)}
+LEAF = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.2C12.6 15 13.2 18.4 15.6 21.6" stroke="#cdeebf" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="#eafbe0"><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(120 12 11.2)"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(240 12 11.2)"/></g></svg>'
+CSS = """:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1411);--ink:light-dark(#0f201b,#e7f0ec);--mute:light-dark(#566a63,#9db1aa);--line:light-dark(#dde6e2,#22322d);--panel:light-dark(#f5f9f7,#111c19);--band:#0f6e3e;--g:light-dark(#1a8f4c,#52cc8a);--gb:light-dark(#e2f4e9,#14301f);--w:light-dark(#a86a12,#e5ab4e);--wb:light-dark(#fbefd9,#33281a);--c:light-dark(#cc4330,#ff806b);--cb:light-dark(#fde5df,#3a1d18)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
-a{color:light-dark(#00463c,#86dbb8)}h1,h2{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+a{color:light-dark(#0f6e3e,#86dbb8)}h1,h2{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
 .top{background:var(--band);color:#fff;padding:18px max(5vw,16px)}.top a{color:#e6f5c8;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 main{max-width:820px;margin:0 auto;padding:28px max(5vw,16px) 48px}h1{font-size:clamp(28px,4vw,40px)}
 .sub{color:var(--mute);margin:8px 0 20px}.v{display:flex;gap:16px;align-items:center;margin:0 0 8px}
@@ -125,19 +125,19 @@ def page(s, rep):
     nt = notes_of(t)
     flags = sorted(set((s[6] or "") + ((auto.get(t) or {}).get("x") or "") + ((nt or {}).get("x") if isinstance((nt or {}).get("x"), str) else "")))
     fl_names = [n for k, n in EXC if k in flags]
-    title = f"Is {name} ({t}) an Ethical Stock? Values Rating | Rooted"
+    title = f"Is {name} ({t}) an Ethical Stock? Values Rating | Ethical Stock Check"
     if rep:
-        desc = f"{name} ({t}) gets a {rep['gr']} ({rep['o']}/100) on Rooted's ethical stock screener. " + (rep["sum"] or "See environmental and governance red flags from EPA and SEC records.")
+        desc = f"{name} ({t}) gets a {rep['gr']} ({rep['o']}/100) on Ethical Stock Check. " + (rep["sum"] or "See environmental and governance red flags from EPA and SEC records.")
     else:
         desc = f"Check {name} ({t}) against your values: environmental, social and governance red flags and industry exclusions."
     desc += (" Flagged: " + ", ".join(fl_names) + ".") if fl_names else ""
     parts = [f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
              f"<title>{E(title)}</title><meta name=\"description\" content=\"{E(desc[:300])}\"><link rel=\"canonical\" href=\"{url}\">",
-             f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc[:300])}"><meta property="og:url" content="{url}"><meta property="og:site_name" content="Rooted">',
+             f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc[:300])}"><meta property="og:url" content="{url}"><meta property="og:site_name" content="Ethical Stock Check">',
              '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">',
-             '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#00463c">',
+             '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#0f6e3e">',
              '<link rel="stylesheet" href="/assets/stock.css"></head><body>',
-             f'<header class="top"><a href="/">{LEAF}Rooted · Ethical stock screener</a></header><main>',
+             f'<header class="top"><a href="/">{LEAF}Ethical Stock Check</a></header><main>',
              f"<h1>Is {E(name)} an ethical stock?</h1>",
              f'<p class="sub">{E(t)} · {E(industry or sector or "Stock")}' + (f" · ${price:,.2f}" if price is not None else "") + "</p>"]
     if rep:
@@ -159,7 +159,7 @@ def page(s, rep):
     if rep and rep["src"]:
         parts.append("<section><h2>Sources</h2><ul>" + "".join(f'<li><span class="chip n">Source</span><p><a href="{E(u)}" rel="nofollow noopener">{E(d)}</a></p></li>' for d, u in rep["src"]) + "</ul></section>")
     parts.append(f'<a class="btn" href="/#{slug(t)}">Open {E(t)} in the screener →</a>')
-    parts.append(f'<p class="small" style="margin-top:28px">Updated {E(rep["as"] if rep else meta.get("date", ""))}. Rooted is for information only and is not investment advice.</p></main></body></html>')
+    parts.append(f'<p class="small" style="margin-top:28px">Updated {E(rep["as"] if rep else meta.get("date", ""))}. Ethical Stock Check is for information only and is not investment advice.</p></main></body></html>')
     return "".join(parts)
 
 os.makedirs(os.path.join(site, "assets"), exist_ok=True)
@@ -183,6 +183,6 @@ links = " · ".join(f'<a href="/stock/{slug(s[0])}/">{E(s[1])}</a>' for s in pop
 ip = os.path.join(site, "index.html")
 ih = open(ip).read()
 ih = ih.replace("<!--POPULAR-->", f'<div class="in" style="display:block;margin-bottom:24px"><h3>Popular stocks</h3><p style="max-width:none">{links}</p></div>')
-ih = ih.replace("<!--HEADEXTRA-->", f'<link rel="canonical" href="{base}/"><meta property="og:title" content="Rooted: ethical stock screener"><meta property="og:url" content="{base}/">')
+ih = ih.replace("<!--HEADEXTRA-->", f'<link rel="canonical" href="{base}/"><meta property="og:title" content="Ethical Stock Check: ethical stock screener"><meta property="og:url" content="{base}/">')
 open(ip, "w").write(ih)
 print(len(urls) - 1, "stock pages written")

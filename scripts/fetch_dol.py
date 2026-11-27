@@ -33,7 +33,7 @@ def get(agency, ep, fields, flt, offset):
     url = f"{BASE}/{agency}/{ep}/json?{q}"
     for i in range(6):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "RootedScreener"}), timeout=180) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "EthicalStockCheck"}), timeout=180) as r:
                 d = json.load(r)
             if "data" in d:
                 return d["data"]

@@ -12,7 +12,7 @@ BASE = "https://data.epa.gov/efservice"
 def get(url, tries=4):
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "RootedScreener"}), timeout=300) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "EthicalStockCheck"}), timeout=300) as r:
                 return json.load(r)
         except Exception as e:
             print("retry", url, e, flush=True)

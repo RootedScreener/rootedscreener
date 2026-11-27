@@ -2,8 +2,9 @@
 # Builds the whole site into _site/. Run from the repository root.
 set -euo pipefail
 D=data; O=_site
-BASE_URL="${BASE_URL:-https://rootedscreener.com}"
-UA="RootedScreener admin@rootedscreener.com"
+SITE_DOMAIN="${SITE_DOMAIN:-rootedscreener.com}"
+BASE_URL="${BASE_URL:-https://$SITE_DOMAIN}"
+UA="EthicalStockCheck admin@ethicalstockcheck.com"
 mkdir -p "$D/sec" "$D/epa" "$O"
 
 echo "== Stock list (Nasdaq, NYSE, NYSE American)"
@@ -37,5 +38,5 @@ export PRICE_DATE="$(date -d yesterday +%m/%d/%Y)"
 python3 scripts/build_auto.py "$D" "$O/stocks.json" "$O/auto.json"
 cp site/* "$O/"
 python3 scripts/build_pages.py "$O" "$BASE_URL"
-echo "rootedscreener.com" > "$O/CNAME"
+echo "$SITE_DOMAIN" > "$O/CNAME"
 echo "Done."

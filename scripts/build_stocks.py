@@ -1,4 +1,4 @@
-"""Build stocks.json for the Rooted screener from the daily US-Stock-Symbols lists.
+"""Build stocks.json for Ethical Stock Check from the daily US-Stock-Symbols lists.
 
 Usage: python3 -I build_stocks.py <data_dir> <out_file>
 Each output line is one record: [ticker, name, sector, industry, price, market_cap_millions, flags, flag_basis]

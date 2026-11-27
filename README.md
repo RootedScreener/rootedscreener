@@ -1,4 +1,4 @@
-# Rooted — ethical stock screener
+# Ethical Stock Check
 
 Source for https://rootedscreener.com.
 
@@ -11,4 +11,4 @@ Every night a GitHub Action (`.github/workflows/deploy.yml`) runs `scripts/build
 
 Hand-researched reports live in `site/reports.json`. Edit that file to add or update a full report; the site rebuilds on every push.
 
-Rooted is for information only and is not investment advice.
+Ethical Stock Check is for information only and is not investment advice.

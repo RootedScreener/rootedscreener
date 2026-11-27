@@ -8,7 +8,7 @@ import json, sys, time, threading, urllib.request, os
 from concurrent.futures import ThreadPoolExecutor
 
 stocks_p, map_p, out_p = sys.argv[1:4]
-UA = "RootedScreener admin@rootedscreener.com"
+UA = "EthicalStockCheck admin@ethicalstockcheck.com"
 stocks = json.load(open(stocks_p))
 m = json.load(open(map_p))
 cik_of = {}

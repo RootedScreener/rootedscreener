@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ethical Stock Screener: Check Any Stock Against Your Values | Rooted</title>
-<meta property="og:site_name" content="Rooted">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Rooted","alternateName":"Rooted Screener","url":"https://rootedscreener.com/"}</script>
+<title>Ethical Stock Screener: Check Any Stock Against Your Values | Ethical Stock Check</title>
+<meta property="og:site_name" content="Ethical Stock Check">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Ethical Stock Check","alternateName":"EthicalStockCheck","url":"https://ethicalstockcheck.com/"}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#00463c">
+<meta name="theme-color" content="#0f6e3e">
 <meta name="description" content="See which stocks match your values. Free ethical screening of every US stock for environmental, labor and governance red flags, with sourced research. Avoid tobacco, alcohol, gambling, weapons or fossil fuels.">
 <!--HEADEXTRA-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,11 +27,11 @@
 --mute:light-dark(#566a63,#9db1aa);
 --line:light-dark(#dde6e2,#22322d);
 --panel:light-dark(#f5f9f7,#111c19);
---band:#00463c;--lime:#e6f5c8;
+--band:#0f6e3e;--lime:#e6f5c8;
 --g:light-dark(#1a8f4c,#52cc8a);--gb:light-dark(#e2f4e9,#14301f);
 --w:light-dark(#a86a12,#e5ab4e);--wb:light-dark(#fbefd9,#33281a);
 --c:light-dark(#cc4330,#ff806b);--cb:light-dark(#fde5df,#3a1d18);
---acc:light-dark(#00463c,#86dbb8)}
+--acc:light-dark(#0f6e3e,#86dbb8)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -47,11 +47,11 @@ a{color:var(--acc)}
 .sbar{display:flex;flex-wrap:wrap;gap:10px}
 #q{flex:1 1 280px;font:16px Inter,sans-serif;padding:13px 16px;border-radius:12px;border:0;background:#fff;color:#0f201b;min-height:48px}
 #q:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
-select{font:16px Inter,sans-serif;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:#06574b;color:#fff}
+select{font:16px Inter,sans-serif;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:#0c5c33;color:#fff}
 .flab{font-size:14px;color:#cfe6dd;margin:18px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .av{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:15px}
-.av[aria-pressed=true]{background:var(--lime);color:#00463c;border-color:var(--lime);font-weight:600}
+.av[aria-pressed=true]{background:var(--lime);color:#0f6e3e;border-color:var(--lime);font-weight:600}
 .av[aria-pressed=true]::before{content:"✕ ";font-weight:700}
 .note{font-size:13px;color:#a9cbbf;margin:16px 0 0}
 main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 40px;display:grid;gap:24px}
@@ -117,7 +117,7 @@ main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 40px;display:grid
 .meta b{display:block;font-size:16px;color:var(--ink);font-weight:600;white-space:nowrap}
 .stamp{font-size:13px;color:var(--mute);margin:10px 0 0}
 .full{width:100%;min-height:52px;margin-top:18px;border:0;border-radius:12px;background:var(--band);color:#fff;font-weight:600;font-size:17px}
-.full:hover{background:#06574b}
+.full:hover{background:#0c5c33}
 .method{margin-top:14px;font-size:15px;border-top:1px solid var(--line);padding-top:14px}
 .method table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 .method th,.method td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
@@ -157,7 +157,7 @@ a.full{display:grid;place-items:center;text-decoration:none}
 <body>
 <header class="top">
   <div class="in">
-    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V11" stroke="#e6f5c8" stroke-width="2.2" stroke-linecap="round"/><path d="M12 13C12 7 7 4 3 4c0 5 3 9 9 9Z" fill="#e6f5c8"/><path d="M12 11c0-4 3-7 8-7 0 4-3 7-8 7Z" fill="#9fdcbf"/></svg>Rooted</div>
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.2C12.6 15 13.2 18.4 15.6 21.6" stroke="#cdeebf" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="#eafbe0"><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(120 12 11.2)"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(240 12 11.2)"/></g></svg>Ethical Stock Check</div>
     <h1>Check any stock against your values</h1>
     <p class="lede">Every US-listed stock you can buy on apps like SoFi or Robinhood, screened for the industries you want to avoid, with Environmental, Social and Governance ratings built from public records.</p>
     <div class="sbar">
@@ -186,7 +186,7 @@ a.full{display:grid;place-items:center;text-decoration:none}
   <!--POPULAR-->
   <div class="in">
     <div>
-      <p class="signoff"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V11" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 13C12 7 7 4 3 4c0 5 3 9 9 9Z" fill="var(--acc)"/><path d="M12 11c0-4 3-7 8-7 0 4-3 7-8 7Z" fill="var(--g)"/></svg>Rooted</p>
+      <p class="signoff"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.2C12.6 15 13.2 18.4 15.6 21.6" stroke="var(--acc)" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="var(--g)"><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(120 12 11.2)"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(240 12 11.2)"/></g></svg>Ethical Stock Check</p>
       <h3>How the rating works</h3>
       <p>Each pillar has four indicators. An indicator is Good (92 points), Watch (58) or Concern (20) based on the evidence found. The pillar score is the average, and the overall score is the average of the three pillars: A is 80+, B 68+, C 55+, D 40+. Indicators marked "Not yet checked" are left out of the average, and a grade based on fewer than 10 of 12 indicators is labeled preliminary.</p>
       <p>Automatic scores (outlined grades) cover every stock using EPA emissions data, Labor Department safety and wage cases, and SEC filing red flags: restatements, late filings, repeated auditor changes and stock-exchange rule notices. Each check scores 75 if clear, so an automatic grade tops out at B until a full report is written.</p>
@@ -196,7 +196,7 @@ a.full{display:grid;place-items:center;text-decoration:none}
     <div>
       <h3>Where the data comes from</h3>
       <p>Stock list, prices and industries: daily Nasdaq, NYSE and NYSE American listings. Ratings: SEC filings, EPA emissions and enforcement data, OSHA inspections, NLRB labor cases, court records and company sustainability reports.</p>
-      <p>Rooted is for information only and is not investment advice. <a href="#sample-astr">See a fictional sample report</a> showing every indicator filled in.</p>
+      <p>Ethical Stock Check is for information only and is not investment advice. <a href="#sample-astr">See a fictional sample report</a> showing every indicator filled in.</p>
     </div>
   </div>
 </footer>
@@ -394,7 +394,7 @@ function renderCard(){
   let html;
   if(st.sample){const c=SAMPLES.find(x=>x.t===st.sample);html=c&&renderSample(c)}
   else if(st.sel&&BY[st.sel])html=renderStock(BY[st.sel]);
-  $('card').innerHTML=html||`<div class="card empty"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" class="leafmark"><path d="M12 22V11" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 13C12 7 7 4 3 4c0 5 3 9 9 9Z" fill="var(--acc)"/><path d="M12 11c0-4 3-7 8-7 0 4-3 7-8 7Z" fill="var(--g)"/></svg>Pick a stock to see its values report.</div>`;
+  $('card').innerHTML=html||`<div class="card empty"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" class="leafmark"><path d="M12 11.2C12.6 15 13.2 18.4 15.6 21.6" stroke="var(--acc)" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="var(--g)"><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(120 12 11.2)"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(240 12 11.2)"/></g></svg>Pick a stock to see its values report.</div>`;
 }
 function render(){renderList();renderCard()}
 function show(){if(innerWidth<900){const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;$('card').scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})}}
