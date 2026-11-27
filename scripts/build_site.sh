@@ -2,7 +2,7 @@
 # Builds the whole site into _site/. Run from the repository root.
 set -euo pipefail
 D=data; O=_site
-SITE_DOMAIN="${SITE_DOMAIN:-rootedscreener.com}"
+SITE_DOMAIN="${SITE_DOMAIN:-ethicalstockcheck.com}"
 BASE_URL="${BASE_URL:-https://$SITE_DOMAIN}"
 UA="EthicalStockCheck admin@ethicalstockcheck.com"
 mkdir -p "$D/sec" "$D/epa" "$O"

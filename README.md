@@ -1,6 +1,6 @@
 # Ethical Stock Check
 
-Source for https://rootedscreener.com.
+Source for https://ethicalstockcheck.com.
 
 Every night a GitHub Action (`.github/workflows/deploy.yml`) runs `scripts/build_site.sh`, which:
 
