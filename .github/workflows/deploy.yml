@@ -19,14 +19,23 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Restore saved Labor Department data
+        uses: actions/cache@v4
+        with:
+          path: data/dol
+          key: dol-${{ github.run_id }}
+          restore-keys: dol-
       - name: Fetch data and build the site
         run: bash scripts/build_site.sh
+        env:
+          DOL_API_KEY: ${{ secrets.DOL_API_KEY }}
+          DOL_MAX_MINUTES: "45"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

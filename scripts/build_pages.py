@@ -11,6 +11,12 @@ stocks = json.load(open(os.path.join(site, "stocks.json")))
 auto = json.load(open(os.path.join(site, "auto.json")))
 reports = json.load(open(os.path.join(site, "reports.json")))
 meta = auto.get("_meta", {})
+NOTES = reports.get("_notes", {})
+def notes_of(t):
+    n = NOTES.get(t)
+    if isinstance(n, str):
+        n = NOTES.get(n)
+    return n if isinstance(n, dict) and isinstance(n.get("notes"), list) else None
 ALIAS = {"GOOG": "GOOGL"}
 E = html.escape
 EXC = [("t", "Tobacco"), ("a", "Alcohol"), ("g", "Gambling"), ("w", "Weapons & firearms"), ("f", "Fossil fuels")]
@@ -66,7 +72,25 @@ def auto_report(t):
          ("w", f"Changed auditors {aud} times since 2023.") if aud >= 2 else ("k", "No repeated auditor changes since 2023."),
          ("c", f"Received {lst} stock-exchange notices about breaking listing rules since 2024.") if lst >= 2 else ("w", "Received a stock-exchange notice about breaking listing rules since 2024.") if lst == 1 else ("k", "No stock-exchange rule notices since 2024.")]
     names = ["Restatements", "Filing on time", "Auditor changes", "Exchange notices"]
-    rows = {"E": [(ec, "Direct emissions", et)], "S": [("n", "Labor & safety", "Coming soon: OSHA workplace safety and labor case records.")],
+    sd = a.get("s")
+    if sd:
+        ser, wil, rpt, pen, ins, bw, ee, _cmp, rv, cs = sd
+        if wil >= 1 or pen >= 500000:
+            s1 = ("c", f"OSHA cited it for {ser} serious, {wil} willful and {rpt} repeat safety violations since 2021, with ${pen:,.0f} in penalties.")
+        elif ser >= 5 or pen >= 100000:
+            s1 = ("w", f"OSHA cited it for {ser} serious and {rpt} repeat safety violations since 2021, with ${pen:,.0f} in penalties.")
+        else:
+            s1 = ("k", f"OSHA recorded {ins} inspection{'' if ins == 1 else 's'} under its name since 2021, with no major violations." if ins else "No OSHA safety violations found under its name since 2021.")
+        if rv or bw >= 1e6:
+            s2 = ("c", f"Labor Department wage cases since 2021 found ${bw:,.0f} in back wages owed to {ee:,} workers" + (", and named it a repeat violator." if rv else "."))
+        elif bw >= 1e5:
+            s2 = ("w", f"Labor Department wage cases since 2021 found ${bw:,.0f} in back wages owed to {ee:,} workers.")
+        else:
+            s2 = ("k", f"{cs} wage-and-hour case{'' if cs == 1 else 's'} since 2021, with small amounts owed." if cs else "No wage-and-hour violations found under its name since 2021.")
+        srows = [(s1[0], "Workplace safety", s1[1]), (s2[0], "Wages & hours", s2[1])]
+    else:
+        srows = [("n", "Labor & safety", "Coming soon: OSHA workplace safety and labor case records.")]
+    rows = {"E": [(ec, "Direct emissions", et)], "S": srows,
             "G": [(s, names[i], txt) for i, (s, txt) in enumerate(g)]}
     sc = {}
     for k in "ESG":
@@ -77,10 +101,11 @@ def auto_report(t):
     return {"o": o, "gr": grade(o), "sc": sc, "rows": rows, "sum": "", "news": None, "src": [], "kind": "Automatic score",
             "as": meta.get("date", ""), "cik": a.get("c"), "x": a.get("x", "")}
 
+LEAF = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V11" stroke="#e6f5c8" stroke-width="2.2" stroke-linecap="round"/><path d="M12 13C12 7 7 4 3 4c0 5 3 9 9 9Z" fill="#e6f5c8"/><path d="M12 11c0-4 3-7 8-7 0 4-3 7-8 7Z" fill="#9fdcbf"/></svg>'
 CSS = """:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1411);--ink:light-dark(#0f201b,#e7f0ec);--mute:light-dark(#566a63,#9db1aa);--line:light-dark(#dde6e2,#22322d);--panel:light-dark(#f5f9f7,#111c19);--band:#00463c;--g:light-dark(#1a8f4c,#52cc8a);--gb:light-dark(#e2f4e9,#14301f);--w:light-dark(#a86a12,#e5ab4e);--wb:light-dark(#fbefd9,#33281a);--c:light-dark(#cc4330,#ff806b);--cb:light-dark(#fde5df,#3a1d18)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
 a{color:light-dark(#00463c,#86dbb8)}h1,h2{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
-.top{background:var(--band);color:#fff;padding:18px max(5vw,16px)}.top a{color:#e6f5c8;font-weight:600;text-decoration:none}
+.top{background:var(--band);color:#fff;padding:18px max(5vw,16px)}.top a{color:#e6f5c8;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 main{max-width:820px;margin:0 auto;padding:28px max(5vw,16px) 48px}h1{font-size:clamp(28px,4vw,40px)}
 .sub{color:var(--mute);margin:8px 0 20px}.v{display:flex;gap:16px;align-items:center;margin:0 0 8px}
 .gb{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font:700 34px "Inter Tight",sans-serif;flex:none}
@@ -97,7 +122,8 @@ li p{margin:0;font-size:15px;color:var(--mute)}.btn{display:inline-block;margin-
 def page(s, rep):
     t, name, sector, industry, price, cap = s[0], s[1], s[2], s[3], s[4], s[5]
     url = f"{base}/stock/{slug(t)}/"
-    flags = sorted(set((s[6] or "") + ((auto.get(t) or {}).get("x") or "")))
+    nt = notes_of(t)
+    flags = sorted(set((s[6] or "") + ((auto.get(t) or {}).get("x") or "") + ((nt or {}).get("x") if isinstance((nt or {}).get("x"), str) else "")))
     fl_names = [n for k, n in EXC if k in flags]
     title = f"Is {name} ({t}) an Ethical Stock? Values Rating | Rooted"
     if rep:
@@ -109,8 +135,9 @@ def page(s, rep):
              f"<title>{E(title)}</title><meta name=\"description\" content=\"{E(desc[:300])}\"><link rel=\"canonical\" href=\"{url}\">",
              f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc[:300])}"><meta property="og:url" content="{url}">',
              '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">',
+             '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#00463c">',
              '<link rel="stylesheet" href="/assets/stock.css"></head><body>',
-             '<header class="top"><a href="/">Rooted · Ethical stock screener</a></header><main>',
+             f'<header class="top"><a href="/">{LEAF}Rooted · Ethical stock screener</a></header><main>',
              f"<h1>Is {E(name)} an ethical stock?</h1>",
              f'<p class="sub">{E(t)} · {E(industry or sector or "Stock")}' + (f" · ${price:,.2f}" if price is not None else "") + "</p>"]
     if rep:
@@ -119,6 +146,9 @@ def page(s, rep):
                      + (E(rep["sum"]) if rep["sum"] else "Built from EPA and SEC records. It catches red flags but can't prove good practices, so the top automatic grade is B.") + "</span></div></div>")
         if rep.get("news"):
             parts.append(f'<p class="note">{E(rep["news"])}</p>')
+        if nt and rep["kind"] == "Automatic score":
+            parts.append("<section><h2>Research notes</h2><ul>" + "".join(f'<li><span class="chip {E(st)}">{E(lab)}</span><p>{E(txt)}</p></li>' for st, lab, txt in nt["notes"]) + "</ul>"
+                         + ("<p class=\"small\" style=\"margin-top:10px\">Sources: " + " · ".join(f'<a href="{E(u)}" rel="nofollow noopener">{E(dn)}</a>' for dn, u in nt.get("src", [])) + "</p>" if nt.get("src") else "") + "</section>")
         for k in "ESG":
             v = rep["sc"][k]
             head = f"<h2>{PN[k]}" + (f" · {v}/100" if v is not None else " · not checked yet") + "</h2>"

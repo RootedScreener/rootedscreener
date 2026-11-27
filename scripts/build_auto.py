@@ -60,7 +60,69 @@ def heavy(sic):
         return False
     return n // 100 in (10, 12, 13, 14, 26, 28, 29, 32, 33, 49)
 
-out, stats = {}, {"k": 0, "w": 0, "c": 0, "n": 0, "matched": 0}
+# Labor Department: OSHA safety violations and Wage and Hour cases, by employer name
+dol_dir = os.path.join(d, "dol")
+insp_files = sorted(glob.glob(os.path.join(dol_dir, "osha_insp_*.json")))
+have_dol = bool(insp_files)
+osha, whd = {}, {}
+if have_dol:
+    def est_key(name):
+        n = (name or "").lower()
+        n = re.split(r"\b(dba|d/b/a|aka)\b| - |#|\(", n)[0]
+        n = norm(n)
+        n = re.sub(r"( no)?( \d+)+$", "", n).strip()
+        while True:
+            m = re.sub(r" (store|stores|unit|plant|facility|warehouse|location|site|services|service|usa|us|of america|fulfillment|distribution center|dc|t|operations)$", "", n)
+            if m == n:
+                return n
+            n = m
+    act = {}
+    for f in insp_files:
+        for r in json.load(open(f)):
+            k = est_key(r.get("estab_name"))
+            if k:
+                act[r["activity_nr"]] = k
+                osha.setdefault(k, [0, 0, 0, 0.0, 0])[4] += 1
+    for f in sorted(glob.glob(os.path.join(dol_dir, "osha_viol_*.json"))):
+        for r in json.load(open(f)):
+            k = act.get(r.get("activity_nr"))
+            if not k or (r.get("delete_flag") or "").upper() == "X":
+                continue
+            o = osha[k]
+            vt = (r.get("viol_type") or "").upper()
+            if vt == "S": o[0] += 1
+            elif vt == "W": o[1] += 1
+            elif vt == "R": o[2] += 1
+            try:
+                o[3] += float(r.get("current_penalty") or 0)
+            except ValueError:
+                pass
+    for f in sorted(glob.glob(os.path.join(dol_dir, "whd_*.json"))):
+        for r in json.load(open(f)):
+            keys = {est_key(r.get("trade_nm")), est_key(r.get("legal_name"))} - {""}
+            for k in keys:
+                w = whd.setdefault(k, [0.0, 0, 0.0, 0, 0])
+                for i, fld in ((0, "bw_atp_amt"), (1, "ee_atp_cnt"), (2, "cmp_assd")):
+                    try:
+                        w[i] += float(r.get(fld) or 0)
+                    except ValueError:
+                        pass
+                if str(r.get("flsa_repeat_violator") or "").upper() in ("R", "Y", "1", "TRUE"):
+                    w[3] = 1
+                w[4] += 1
+    print("DOL:", len(osha), "OSHA employers,", len(whd), "WHD employers")
+osha_ns = {k.replace(" ", ""): v for k, v in osha.items() if len(k.replace(" ", "")) >= 5}
+whd_ns = {k.replace(" ", ""): v for k, v in whd.items() if len(k.replace(" ", "")) >= 5}
+def dol_lookup(table, table_ns, *names):
+    for nm in names:
+        k = norm(nm)
+        if k in table:
+            return table[k]
+        if k.replace(" ", "") in table_ns:
+            return table_ns[k.replace(" ", "")]
+    return None
+
+out, stats = {}, {"k": 0, "w": 0, "c": 0, "n": 0, "matched": 0, "osha": 0, "whd": 0}
 for s in stocks:
     t = s[0]
     r = subs.get(t)
@@ -85,7 +147,14 @@ for s in stocks:
     aud = [f for f in r["f"] if f[0].startswith("8-K") and "4.01" in (f[2] or "") and f[1] >= "2023-01-01"]
     lst = [f for f in r["f"] if f[0].startswith("8-K") and "3.01" in (f[2] or "") and f[1] >= "2024-01-01"]
     g = [max(rest) if rest else 0, len(late), len(aud), len(lst)]
-    out[t] = {"c": r["cik"], "e": e, "g": g, "sic": f"{r['sic']} {r['sicd']}" if r.get("sic") else "", "x": sic_flags(r.get("sic"))}
+    sdata = None
+    if have_dol:
+        o = dol_lookup(osha, osha_ns, r["name"], s[1])
+        w = dol_lookup(whd, whd_ns, r["name"], s[1])
+        stats["osha"] += bool(o); stats["whd"] += bool(w)
+        sdata = [o[0], o[1], o[2], round(o[3]), o[4]] if o else [0, 0, 0, 0, 0]
+        sdata += [round(w[0]), int(w[1]), round(w[2]), w[3], w[4]] if w else [0, 0, 0, 0, 0]
+    out[t] = {"c": r["cik"], "e": e, "g": g, "s": sdata, "sic": f"{r['sic']} {r['sicd']}" if r.get("sic") else "", "x": sic_flags(r.get("sic"))}
 
 import datetime
 today = datetime.date.today().strftime("%m/%d/%Y")

@@ -29,6 +29,9 @@ echo "== EPA greenhouse gas data"
 python3 scripts/fetch_epa.py "$D/epa"
 python3 scripts/epa_parents.py "$D/epa" "$D/epa/parents.json"
 
+echo "== Labor Department data (OSHA safety, wage and hour)"
+python3 scripts/fetch_dol.py "$D/dol" || echo "Labor Department step failed; continuing without it"
+
 echo "== Scores and pages"
 export PRICE_DATE="$(date -d yesterday +%m/%d/%Y)"
 python3 scripts/build_auto.py "$D" "$O/stocks.json" "$O/auto.json"

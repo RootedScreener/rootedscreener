@@ -555,5 +555,504 @@
     "https://sec-api.io/insights/alphabet-s-2026-annual-meeting-the-vote-that-was-settled-before-it-started"
    ]
   ]
+ },
+ "META": {
+  "as": "11/26/2026",
+  "sum": "A clean-energy buyer whose emissions jumped with AI. Juries found it harmed children in 2026, and Mark Zuckerberg's super-voting shares leave outside shareholders little say.",
+  "E": [
+   [
+    "c",
+    "Emissions rose 45% in 2025 to 11.8M tonnes; Meta says it is re-evaluating its 2030 net-zero goal."
+   ],
+   [
+    "w",
+    "Has matched 100% of its electricity with clean energy since 2020, but left the RE100 group and gas plants are being built to power its data centers, including 5,200 MW in Louisiana."
+   ],
+   [
+    "n",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ]
+  ],
+  "S": [
+   [
+    "n",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ],
+   [
+    "c",
+    "In 2026 a New Mexico jury ordered a $375M penalty for harming children's safety and mental health (a further $567M was ordered in August), and a Los Angeles jury found Meta liable in a social media addiction case. Meta is appealing."
+   ],
+   [
+    "n",
+    ""
+   ]
+  ],
+  "G": [
+   [
+    "c",
+    "Zuckerberg is both chair and CEO and controls the vote through 10-vote Class B shares; all 10 shareholder proposals failed in 2026."
+   ],
+   [
+    "n",
+    ""
+   ],
+   [
+    "w",
+    "Shareholders only get a say-on-pay vote every three years; a proposal for yearly votes got about 27%."
+   ],
+   [
+    "n",
+    ""
+   ]
+  ],
+  "x": {},
+  "src": [
+   [
+    "2026 sustainability report (Trellis)",
+    "https://trellis.net/article/meta-2026-sustainability-report/"
+   ],
+   [
+    "Emissions up 45% (Axios)",
+    "https://axios.com/2026/11/19/meta-ai-emissions-rise"
+   ],
+   [
+    "RE100 exit (TechTarget)",
+    "https://www.techtarget.com/it-strategy/feature/What-Metas-RE100-exit-means-for-techs-clean-energy-commitments"
+   ],
+   [
+    "New Mexico verdict (Al Jazeera)",
+    "https://www.aljazeera.com/economy/2026/3/25/us-jury-orders-meta-to-pay-375m-for-endangering-children"
+   ],
+   [
+    "Los Angeles verdict (NPR)",
+    "https://www.npr.org/2026/03/25/nx-s1-5746125/meta-google-social-media-addiction-trial"
+   ],
+   [
+    "Additional $567M (Education Week)",
+    "https://www.edweek.org/leadership/court-orders-social-media-giant-meta-to-pay-567m-to-address-kids-mental-health/2026/08"
+   ],
+   [
+    "2026 proxy summary (Quartr)",
+    "https://quartr.com/events/meta-platforms-inc-meta-proxy-filing_3ewPnulc"
+   ],
+   [
+    "2026 vote results (36Kr)",
+    "https://eu.36kr.com/en/p/3828270527648643"
+   ]
+  ]
+ },
+ "WMT": {
+  "as": "11/26/2026",
+  "sum": "Steady progress on its own emissions and renewable power. A $100M settlement over misleading delivery drivers about pay is the main social concern.",
+  "E": [
+   [
+    "g",
+    "Cut its own (Scope 1–2) emissions 7.5% in fiscal 2026 to 14.4M tonnes, 24.6% below 2015."
+   ],
+   [
+    "g",
+    "Renewables supplied 53.3% of its global electricity, beating its 50% target."
+   ],
+   [
+    "n",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ]
+  ],
+  "S": [
+   [
+    "n",
+    ""
+   ],
+   [
+    "c",
+    "Paid $100M in Feb 2026 to settle FTC and 11-state charges that it misled Spark delivery drivers about base pay, tips and incentives."
+   ],
+   [
+    "n",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ]
+  ],
+  "G": [
+   [
+    "w",
+    "Board chair Greg Penner is a Walton family member; the board has a lead independent director."
+   ],
+   [
+    "g",
+    "Publishes a yearly ESG report with third-party assurance of its Scope 1–2 emissions."
+   ],
+   [
+    "w",
+    "Outgoing CEO Doug McMillon earned $29.2M in fiscal 2026; 95.9% of votes approved executive pay."
+   ],
+   [
+    "n",
+    ""
+   ]
+  ],
+  "x": {
+   "a": [
+    "w",
+    "Sells beer, wine and spirits in many stores; a small share of revenue."
+   ]
+  },
+  "src": [
+   [
+    "FY2026 ESG report: emissions (Walmart)",
+    "https://corporate.walmart.com/purpose/esgreport/climate-resilience-energy-and-emissions"
+   ],
+   [
+    "Emissions progress (Trellis)",
+    "https://trellis.net/article/walmart-progress-2025-sustainability-goals/"
+   ],
+   [
+    "Driver pay settlement (FTC)",
+    "https://ftc.gov/news-events/news/press-releases/2026/02/walmart-agrees-100-million-judgment-settle-ftc-states-charges-over-deceptive-earnings-claims-related"
+   ],
+   [
+    "Executive pay (Talk Business)",
+    "https://talkbusiness.net/2026/04/walmart-top-execs-earn-21-3-more-compensation-in-fiscal-2026/"
+   ],
+   [
+    "2026 vote results (Walmart)",
+    "https://corporate.walmart.com/news/2026/06/04/walmart-announces-2026-annual-shareholders-meeting-voting-result"
+   ],
+   [
+    "2026 proxy statement (Walmart)",
+    "https://stock.walmart.com/2026-proxy-statement"
+   ],
+   [
+    "Assurance and waste methods (Supply Chain Digital)",
+    "https://supplychaindigital.com/news/walmart-embedding-sustainability-throughout-supply-chain"
+   ]
+  ]
+ },
+ "AMD": {
+  "as": "11/26/2026",
+  "sum": "Solid progress on its own emissions and renewable power, with strong employee engagement. Fewer findings so far on labor and governance.",
+  "E": [
+   [
+    "g",
+    "Cut its own (Scope 1–2) emissions 30% from 2020 to 2025."
+   ],
+   [
+    "g",
+    "Renewable electricity rose from 22% to 58% of its use between 2020 and 2025."
+   ],
+   [
+    "n",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ]
+  ],
+  "S": [
+   [
+    "n",
+    ""
+   ],
+   [
+    "g",
+    "More than two-thirds of employees took part in resource groups, community work or volunteering in 2025."
+   ],
+   [
+    "n",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ]
+  ],
+  "G": [
+   [
+    "w",
+    "Lisa Su is both board chair and CEO."
+   ],
+   [
+    "g",
+    "Has published a corporate responsibility report for 30 years, with CDP climate disclosure."
+   ],
+   [
+    "n",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ]
+  ],
+  "x": {},
+  "src": [
+   [
+    "2025–26 corporate responsibility report (AMD)",
+    "https://newsroom.amd.com/news/scaling-impact-2025-26-corporate-responsibility-report/"
+   ],
+   [
+    "2024–25 report (AMD)",
+    "https://www.amd.com/en/blogs/2025/amd-launches-2024-25-corporate-responsibility-report.html"
+   ],
+   [
+    "CEO letter (3BL)",
+    "https://app.3blmedia.com/news/amd-cr-report-ceo-letter-advancing-more-sustainable-and-connected-future"
+   ],
+   [
+    "ESG disclosures (AMD)",
+    "https://www.amd.com/ja/corporate/corporate-responsibility/esg-disclosures.html"
+   ]
+  ]
+ },
+ "_notes": {
+  "PLTR": {
+   "notes": [
+    [
+     "c",
+     "Human & consumer rights",
+     "Builds ICE's ImmigrationOS and case-management software (contract renewed at about $60M in 2025). The EFF, ACLU and NYU's human-rights center say its tools power abusive immigration raids; Palantir says it follows its human-rights policy."
+    ],
+    [
+     "c",
+     "Board accountability",
+     "Founders keep roughly half of all voting power through special Class F shares."
+    ],
+    [
+     "w",
+     "Executive pay",
+     "CEO Alex Karp's reported pay was $8.6M in 2025, but stock gains put his 'compensation actually paid' in the billions."
+    ]
+   ],
+   "src": [
+    [
+     "ICE work and human rights (EFF)",
+     "https://www.eff.org/deeplinks/2026/04/palantir-has-human-rights-policy-its-ice-work-tells-different-story"
+    ],
+    [
+     "Deportation tools (ACLU)",
+     "https://www.aclu.org/news/privacy-technology/palantir-deportation-roundup"
+    ],
+    [
+     "Contract size (Ground News / WP)",
+     "https://ground.news/article/how-palantir-shifted-course-to-play-key-role-in-ice-deportations_9d7aea"
+    ],
+    [
+     "Voting power and pay (Panabee)",
+     "https://www.panabee.com/news/palantir-executive-compensation-2026"
+    ],
+    [
+     "CEO pay actually paid (Fortune)",
+     "https://fortune.com/2025/05/05/palantir-ceo-pay-alex-karp/"
+    ]
+   ]
+  },
+  "BRK.B": {
+   "notes": [
+    [
+     "c",
+     "Carbon footprint",
+     "Its utilities (MidAmerican, PacifiCorp, NV Energy) run coal plants Sierra Club calls the dirtiest fleet in the US; EPA data shows about 53M tonnes of direct emissions."
+    ],
+    [
+     "c",
+     "Clean energy",
+     "New CEO Greg Abel said in May 2026 that Berkshire may sell utilities in states that require costly clean-energy shifts."
+    ],
+    [
+     "c",
+     "Community impact",
+     "PacifiCorp was found grossly negligent for 2020 Oregon wildfires and has faced tens of billions of dollars in claims; it projected $2.75B in losses."
+    ]
+   ],
+   "src": [
+    [
+     "Abel on clean-energy mandates (E&E News)",
+     "https://www.eenews.net/articles/berkshire-ceo-threatens-to-exit-states-with-costly-clean-energy-mandates/"
+    ],
+    [
+     "Coal fleet (Sierra Club)",
+     "https://www.sierraclub.org/iowa/blog/2026/05/berkshire-hathaway-shareholder-meeting"
+    ],
+    [
+     "Wildfire litigation (Reuters via MarketScreener)",
+     "https://www.marketscreener.com/news/berkshire-ceo-abel-says-we-re-back-to-first-base-in-wildfire-litigation-ce7f58ded88af723"
+    ],
+    [
+     "Wildfire losses (Reuters via AOL)",
+     "https://www.aol.com/news/berkshires-abel-says-wildfires-prompted-180858401.html"
+    ]
+   ]
+  },
+  "BRK.A": "BRK.B",
+  "JPM": {
+   "notes": [
+    [
+     "c",
+     "Fossil fuel financing",
+     "The world's largest bank financer of fossil fuels: $58B in 2025, up 13%, per the 2026 Banking on Climate Chaos report. Financing isn't counted in the fossil fuel revenue screen."
+    ],
+    [
+     "w",
+     "Board accountability",
+     "Jamie Dimon is both chair and CEO; the board has a lead independent director."
+    ],
+    [
+     "w",
+     "Executive pay",
+     "Dimon's 2025 pay was $43M, up 10%."
+    ]
+   ],
+   "src": [
+    [
+     "Banking on Climate Chaos 2026 (Sierra Club)",
+     "https://www.sierraclub.org/press-releases/2026/06/new-report-global-banks-financed-fossil-fuels-87-trillion-paris-agreement"
+    ],
+    [
+     "JPMorgan tops the list (People Daily)",
+     "https://peopledaily.digital/business/report-world-largest-banks-pledged-ksh117-trillion-to-fossil-fuel-companies-in-2025/amp"
+    ],
+    [
+     "2026 proxy summary (Stock Titan)",
+     "https://www.stocktitan.net/sec-filings/AMJB/def-14a-jpmorgan-chase-co-definitive-proxy-statement-a56a1a339e87.html"
+    ],
+    [
+     "Dimon pay (Bloomberg Law)",
+     "https://news.bloomberglaw.com/banking-law/jpmorgan-boosts-ceo-dimons-pay-10-3-to-43-million-for-2025"
+    ]
+   ]
+  },
+  "AVGO": {
+   "notes": [
+    [
+     "c",
+     "Employee treatment",
+     "Laid off about 19,000 VMware employees, more than half its workforce, within two years of the 2023 acquisition."
+    ],
+    [
+     "c",
+     "Executive pay",
+     "CEO Hock Tan's 2025 pay was $205.3M, mostly stock; about a third of votes opposed executive pay in 2026."
+    ]
+   ],
+   "src": [
+    [
+     "CEO pay (Bloomberg Law)",
+     "https://news.bloomberglaw.com/esg/broadcom-ceo-pay-soars-to-205-3-million-after-ai-fueled-rally"
+    ],
+    [
+     "Say-on-pay vote (Trading-Treff)",
+     "https://trading-treff.de/trading/broadcom-say-on-pay-spaltet-aktionaere"
+    ],
+    [
+     "VMware layoffs (heise)",
+     "https://heise.de/-10312114"
+    ]
+   ]
+  },
+  "NFLX": {
+   "notes": [
+    [
+     "g",
+     "Carbon footprint",
+     "Has science-based targets to cut its own emissions 46% by 2030 from 2019, with assured emissions data."
+    ],
+    [
+     "w",
+     "Clean energy",
+     "Covers remaining emissions largely with carbon credits (about 1.09M tonnes retired in 2025), a practice critics consider weaker than direct cuts."
+    ]
+   ],
+   "src": [
+    [
+     "2025 ESG report (Netflix)",
+     "https://s22.q4cdn.com/959853165/files/doc_downloads/2026/6/2025-Netflix-Environmental-Social-Governance-Report.pdf"
+    ],
+    [
+     "Report summary",
+     "https://www.sustainabilityreports.com/netflix/2025/environmental-social-governance-report"
+    ]
+   ]
+  },
+  "HOOD": {
+   "notes": [
+    [
+     "c",
+     "Regulatory record",
+     "Paid $45M to the SEC (Jan 2025) and $29.75M to FINRA (Mar 2025) over recordkeeping, anti-money-laundering and disclosure failures."
+    ],
+    [
+     "c",
+     "Gambling",
+     "Sports-heavy prediction markets earned $173M in Q3 2026, roughly an eighth of revenue. A federal judge ruled sports event contracts are unlicensed gambling, and Connecticut and Michigan have restricted them."
+    ]
+   ],
+   "x": "g",
+   "src": [
+    [
+     "FINRA settlement (FINRA)",
+     "https://www.finra.org/media-center/newsreleases/2025/finra-orders-robinhood-financial-pay-375-million-restitution"
+    ],
+    [
+     "SEC and FINRA fines (ThinkAdvisor)",
+     "https://www.thinkadvisor.com/amp/2025/03/08/robinhood-to-pay-26m-to-settle-finra-allegations/"
+    ],
+    [
+     "Q3 2026 prediction markets (Finance Magnates)",
+     "https://www.financemagnates.com/fintech/robinhood-doubles-down-on-event-contracts-as-crypto-revenue-drops-55"
+    ],
+    [
+     "Revenue share (BrokerChooser)",
+     "https://brokerchooser.com/news/prediction-markets-become-robinhoods-second-largest-revenue-driver--0c37bdeb"
+    ],
+    [
+     "State restrictions (Zacks)",
+     "https://www.zacks.com/stock/news/2990364/{https:/www.zackstrade.com/2019-1-dollar}"
+    ]
+   ]
+  },
+  "SOFI": {
+   "notes": [
+    [
+     "w",
+     "Consumer rights",
+     "Faces a 2026 class action over a data breach that exposed customers' names, birth dates, addresses and contact details."
+    ],
+    [
+     "w",
+     "Executive pay",
+     "Executive pay won only about 76% approval in 2025, prompting outreach to shareholders."
+    ]
+   ],
+   "src": [
+    [
+     "Data breach suit (CourtListener)",
+     "https://storage.courtlistener.com/recap/gov.uscourts.cand.465064/gov.uscourts.cand.465064.1.0.pdf"
+    ],
+    [
+     "Case summary",
+     "https://getoutofdebt.org/debt-relief-lawsuits/243696/cook-v-sofi-technologies-inc-72341753"
+    ],
+    [
+     "2026 proxy (say-on-pay)",
+     "https://www.knowingasset.com/web/stocks/SOFI/filings/289?filing_type=def14a"
+    ]
+   ]
+  }
  }
 }
