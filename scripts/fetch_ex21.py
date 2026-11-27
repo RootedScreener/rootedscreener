@@ -49,10 +49,17 @@ def countries(text):
         found.add("United States")
     return sorted(found)
 
+def done(acc):
+    # Reports with no subsidiary list are re-checked, in case an earlier read was throttled.
+    try:
+        return json.load(open(os.path.join(cache, acc + ".json"))).get("ok", False)
+    except Exception:
+        return False
+
 rate_lock = threading.Lock(); last = [0.0]
 def get(url):
     with rate_lock:
-        gap = 0.12 - (time.time() - last[0])
+        gap = 0.15 - (time.time() - last[0])
         if gap > 0:
             time.sleep(gap)
         last[0] = time.time()
@@ -66,13 +73,15 @@ def strip(h):
 
 def one(cik, acc, form):
     out = os.path.join(cache, acc + ".json")
-    if os.path.exists(out) or time.time() > DEADLINE:
+    if done(acc) or time.time() > DEADLINE:
         return
     base = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/"
     try:
         idx = get(base + acc + "-index.htm")
     except Exception:
         return  # try again another night
+    if "Document Format Files" not in idx:
+        return  # throttled or error page; try again another night
     docs = []
     for row in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", idx):
         cells = re.findall(r"(?is)<td[^>]*>(.*?)</td>", row)
@@ -100,7 +109,7 @@ for line in open(sub_p):
         continue
     if r.get("k") and r["k"][0] in ("10-K", "10-K405", "20-F", "40-F"):
         todo[r["k"][2]] = (r["cik"], r["k"][0])
-todo = [(c, a, f) for a, (c, f) in todo.items() if not os.path.exists(os.path.join(cache, a + ".json"))]
+todo = [(c, a, f) for a, (c, f) in todo.items() if not done(a)]
 print(f"Exhibit 21: {len(todo)} annual reports to read", flush=True)
 with ThreadPoolExecutor(8) as ex:
     for i, _ in enumerate(ex.map(lambda a: one(*a), todo)):
