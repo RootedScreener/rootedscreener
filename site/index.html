@@ -228,6 +228,31 @@ a.full{display:grid;place-items:center;text-decoration:none}
 .srcs a:hover{text-decoration-color:currentColor;border:0}
 .full{border-radius:4px}
 @media(max-width:560px){.ind li{grid-template-columns:minmax(0,1fr) 34px;grid-template-areas:"l p" "t t"}.il{grid-area:l}.pt{grid-area:p}.ind li>p{grid-area:t}}
+
+/* ---- contrast + hierarchy pass ---- */
+.gsq{color:light-dark(#fff,#08130f)}
+.gsq.au{color:inherit}
+.ind p{opacity:1;color:light-dark(#33443e,#b4c6c0)}
+.il b{color:var(--ink)}
+.il small{color:light-dark(#6b7e77,#8ea39b)}
+.pt.g{color:var(--g)}.pt.w{color:var(--w)}.pt.c{color:var(--c)}.pt.n{color:var(--mute)}
+.ind li{border-left:3px solid transparent;padding-left:10px}
+.ind li:has(.sw.w){border-left-color:var(--w)}
+.ind li:has(.sw.c){border-left-color:var(--c)}
+.pil{border-top:0;padding-top:0}
+.pil .ph{background:light-dark(#e8f1ed,#18261f);border-top:2px solid var(--g);padding:10px 12px;margin:0 0 2px}
+.pil .ph h3{color:var(--ink)}
+.calc{color:light-dark(#3f524b,#a9bdb5);padding:0 12px}
+.calc.ov{padding:10px 12px;border-left-color:var(--g);color:light-dark(#2c3d37,#c3d4ce)}
+.row small{color:light-dark(#5b6f68,#93a8a0)}
+.capv{color:light-dark(#5b6f68,#93a8a0)}.capv b{color:var(--ink)}
+/* avoid toggles: squarer, checkbox-style */
+.chips{gap:8px}
+.av{border-radius:6px;padding:0 14px 0 12px;display:inline-flex;align-items:center;gap:9px;border-color:rgba(255,255,255,.45);font-weight:500}
+.av::before{content:"";width:15px;height:15px;border-radius:3px;border:1.5px solid rgba(255,255,255,.75);flex:none;box-sizing:border-box}
+.av:hover{background:rgba(255,255,255,.08)}
+.av[aria-pressed=true]{background:var(--lime);color:#0b4f2c;border-color:var(--lime);font-weight:600}
+.av[aria-pressed=true]::before{content:"✓";display:grid;place-items:center;font:800 11px/1 Inter,sans-serif;color:var(--lime);background:#0f6e3e;border-color:#0f6e3e}
 </style>
 </head>
 <body>
@@ -303,7 +328,7 @@ const money=m=>!m?'—':m>=1e6?'$'+(m/1e6).toFixed(2)+'T':m>=1e3?'$'+(m/1e3).toF
 const hashOf=t=>t.toLowerCase().replace(/\./g,'-');
 const SW={g:'Good',k:'Clear',w:'Watch',c:'Concern',n:'Not checked'},SC={g:'g',k:'g',w:'w',c:'c',n:'n'};
 const XW={E:{k:'Low',w:'Elevated',c:'Very high'},S:{k:'Typical',w:'Elevated',c:'Very high'}};
-const irow=(label,code,text,pts,word,sub)=>`<li><div class="il"><b>${label}</b><span class="sw ${SC[code]||'n'}">${word||SW[code]||''}</span>${sub?`<small>${sub}</small>`:''}</div><p>${text}</p><span class="pt">${pts==null||pts===''?'':pts}</span></li>`;
+const irow=(label,code,text,pts,word,sub)=>`<li><div class="il"><b>${label}</b><span class="sw ${SC[code]||'n'}">${word||SW[code]||''}</span>${sub?`<small>${sub}</small>`:''}</div><p>${text}</p><span class="pt ${SC[code]||'n'}">${pts==null||pts===''?'':pts}</span></li>`;
 const sumTxt=(v,res)=>v.length>1?`(${v.join(' + ')}) ÷ ${v.length} = ${res}`:`${res}`;
 const sq=(gr,o,au)=>`<span class="gsq ${tone(o)}${au?' au':''}" aria-label="${au?'Automatic score':'Researched grade'} ${gr}">${gr}</span>`;
 const overallTxt=x=>{const ks=['E','S','G'].filter(k=>x.sc[k]!=null);return `Overall: (${ks.map(k=>PN[k]+' '+x.sc[k]).join(' + ')}) ÷ ${ks.length} = <b>${x.o}</b>, which is a ${x.gr}. Grade scale: A 80+, B 68+, C 55+, D 40+, F below 40.`};
