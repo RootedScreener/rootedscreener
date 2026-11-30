@@ -28,13 +28,16 @@ def tie_of(t):
 E = html.escape
 EXC = [("t", "Tobacco"), ("a", "Alcohol"), ("g", "Gambling"), ("w", "Weapons & firearms"), ("f", "Fossil fuels"), ("m", "Mining"), ("z", "Conflict-zone ties")]
 IND = {"E": ["Carbon footprint", "Clean energy", "Waste management", "Resource use"],
-       "S": ["Labor standards", "Employee treatment", "Human & consumer rights", "Diversity & community"],
+       "S": ["Labor standards", "Employee treatment", "Human & consumer rights", "Diversity & community", "Right to repair"],
        "G": ["Board accountability", "Transparency", "Executive pay", "Anti-corruption"]}
 PN = {"E": "Environmental", "S": "Social", "G": "Governance"}
 FULL = {"g": 92, "w": 58, "c": 20}
-AUTOP = {"k": 75, "w": 50, "c": 20}
+AUTOP = {"k": 70, "w": 50, "c": 20}
+EXPP = {"k": 70, "w": 50, "c": 25}
+EXT = {"E": {"c": "Its industry is among the highest-impact for emissions and pollution, which raises its environmental risk.", "w": "Its industry has an above-average environmental footprint.", "k": "Its industry has a low direct environmental footprint."},
+       "S": {"w": "Its industry has higher-than-average worker safety and labor risks.", "k": "Its industry has typical worker safety and labor risks."}}
 NOTE_PILLAR = {"Carbon footprint": "E", "Clean energy": "E", "Fossil fuel financing": "E", "Human & consumer rights": "S", "Consumer rights": "S",
-               "Community impact": "S", "Employee treatment": "S", "Labor standards": "S", "Board accountability": "G", "Executive pay": "G",
+               "Community impact": "S", "Employee treatment": "S", "Labor standards": "S", "Right to repair": "S", "Board accountability": "G", "Executive pay": "G",
                "Regulatory record": "G", "Transparency": "G", "Anti-corruption": "G"}
 LABEL = {"g": "Good", "k": "No red flag", "w": "Watch", "c": "Concern", "n": "Not checked"}
 
@@ -100,7 +103,9 @@ def auto_report(t):
         srows = [(s1[0], "Workplace safety", s1[1]), (s2[0], "Wages & hours", s2[1])]
     else:
         srows = [("n", "Labor & safety", "Coming soon: OSHA workplace safety and labor case records.")]
-    rows = {"E": [(ec, "Direct emissions", et)], "S": srows,
+    rx = a.get("r") or ["k", "k"]
+    rows = {"E": [(ec, "Direct emissions", et), (rx[0], "Industry impact", EXT["E"].get(rx[0], EXT["E"]["k"]))],
+            "S": srows + [(rx[1], "Industry labor risk", EXT["S"].get(rx[1], EXT["S"]["k"]))],
             "G": [(s, names[i], txt) for i, (s, txt) in enumerate(g)]}
     extra = {"E": [], "S": [], "G": []}
     nt = notes_of(t)
@@ -112,8 +117,14 @@ def auto_report(t):
                 extra[k].append(NP[n[0]])
     sc = {}
     for k in "ESG":
-        v = [AUTOP[s] for s, _, _ in rows[k] if s != "n"] + extra[k]
-        sc[k] = round(sum(v) / len(v)) if v else None
+        body = rows[k] if k == "G" else rows[k][:-1]
+        v = [AUTOP[s] for s, _, _ in body if s != "n"] + extra[k]
+        b = round(sum(v) / len(v)) if v else None
+        if k == "G":
+            sc[k] = round(b) if b is not None else None
+        else:
+            ex = EXPP[rows[k][-1][0]]
+            sc[k] = round(ex if b is None else (b + ex) / 2)
     ps = [v for v in sc.values() if v is not None]
     o = round(sum(ps) / len(ps))
     return {"o": o, "gr": grade(o), "sc": sc, "rows": rows, "sum": "", "news": None, "src": [], "kind": "Automatic score",

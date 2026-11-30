@@ -52,6 +52,27 @@ def sic_flags(sic):
     if 1220 <= n <= 1241 or n in (1311, 1321, 1381, 1382, 1389, 2911, 2990, 4922, 4923, 5171, 5172) or 4610 <= n <= 4619: f += "f"
     return f
 
+def exposure(sic):
+    """Industry risk, the way ESG raters weigh exposure before company behavior.
+    Returns (environmental, labor) levels: c = very high, w = elevated, k = typical."""
+    try:
+        n = int(sic)
+    except (TypeError, ValueError):
+        return ["k", "k"]
+    m = n // 100
+    pharma = 2830 <= n <= 2836
+    if (m in (10, 12, 13, 14, 26, 29) or 3240 <= n <= 3299 or 3310 <= n <= 3399 or (m == 28 and not pharma)
+            or n in (4512, 4911, 4931, 4991) or 4920 <= n <= 4924):
+        e = "c"
+    elif (1 <= m <= 9 or 15 <= m <= 17 or 40 <= m <= 47 or n in (5171, 5172)
+          or (20 <= m <= 39 and not (pharma or 3570 <= n <= 3579 or 3660 <= n <= 3679 or 3810 <= n <= 3851))):
+        e = "w"
+    else:
+        e = "k"
+    lab = (1 <= m <= 17 or 2011 <= n <= 2015 or m in (22, 23, 24, 42) or 52 <= m <= 59
+           or n in (4953, 5812, 7011, 7349, 7363, 7381, 8050, 8051, 8052, 8060))
+    return [e, "w" if lab else "k"]
+
 def heavy(sic):
     try:
         n = int(sic)
@@ -155,7 +176,7 @@ for s in stocks:
         stats["osha"] += bool(o); stats["whd"] += bool(w)
         sdata = [o[0], o[1], o[2], round(o[3]), o[4]] if o else [0, 0, 0, 0, 0]
         sdata += [round(w[0]), int(w[1]), round(w[2]), w[3], w[4]] if w else [0, 0, 0, 0, 0]
-    out[t] = {"c": r["cik"], "e": e, "g": g, "s": sdata, "sic": f"{r['sic']} {r['sicd']}" if r.get("sic") else "", "x": sic_flags(r.get("sic"))}
+    out[t] = {"c": r["cik"], "e": e, "g": g, "s": sdata, "sic": f"{r['sic']} {r['sicd']}" if r.get("sic") else "", "x": sic_flags(r.get("sic")), "r": exposure(r.get("sic"))}
     k = r.get("k")
     if k:
         try:

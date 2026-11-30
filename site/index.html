@@ -144,7 +144,14 @@ a.full{display:grid;place-items:center;text-decoration:none}
 .pend li{grid-template-columns:minmax(130px,auto) minmax(0,1fr)}
 .sb2{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .top.compact{padding-top:16px;padding-bottom:20px}
-.top.compact h1,.top.compact .lede,.top.compact .note{display:none}
+.top{transition:padding .3s ease}
+.top h1,.top .lede,.top .note{max-height:420px;overflow:hidden;transition:max-height .32s ease,opacity .22s ease,margin .32s ease}
+.top.compact h1,.top.compact .lede,.top.compact .note{max-height:0;opacity:0;margin-top:0;margin-bottom:0}
+.sugg:not([hidden]){animation:sIn .16s ease-out}
+@keyframes sIn{from{opacity:0;transform:translateY(-4px)}}
+.sugg mark{background:none;color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--g);text-underline-offset:3px}
+#list{transition:opacity .15s}#list.busy{opacity:.55}
+@media(prefers-reduced-motion:reduce){.top,.top h1,.top .lede,.top .note{transition:none}.sugg:not([hidden]){animation:none}}
 .top.compact .brand{margin-bottom:12px}
 .top.compact .flab{margin-top:12px}
 .leafmark{display:block;margin:0 auto 10px;opacity:.9}
@@ -210,8 +217,8 @@ a.full{display:grid;place-items:center;text-decoration:none}
     <div>
       <p class="signoff"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.2C12.6 15 13.2 18.4 15.6 21.6" stroke="var(--acc)" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="var(--g)"><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(120 12 11.2)"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(240 12 11.2)"/></g></svg>Ethical Stock Check</p>
       <h3>How the rating works</h3>
-      <p>Each pillar has four indicators. An indicator is Good (92 points), Watch (58) or Concern (20) based on the evidence found. The pillar score is the average, and the overall score is the average of the three pillars: A is 80+, B 68+, C 55+, D 40+. Indicators marked "Not yet checked" are left out of the average, and a grade based on fewer than 10 of 12 indicators is labeled preliminary.</p>
-      <p>Automatic scores (outlined grades) cover every stock using EPA emissions data, Labor Department safety and wage cases, and SEC filing red flags: restatements, late filings, repeated auditor changes and stock-exchange rule notices. Each check scores 75 if clear, so an automatic grade tops out at B until a full report is written. Where we've added research notes, they count too (Good 92, Watch 50, Concern 20).</p>
+      <p>Each pillar has four indicators (Social has a fifth, right to repair, where it applies). An indicator is Good (92 points), Watch (58) or Concern (20) based on the evidence found. The pillar score is the average, and the overall score is the average of the three pillars: A is 80+, B 68+, C 55+, D 40+. Indicators marked "Not yet checked" are left out of the average, and a grade based on fewer than 10 of 12 indicators is labeled preliminary.</p>
+      <p>Automatic scores (outlined grades) cover every stock using EPA emissions data, Labor Department safety and wage cases, and SEC filing red flags: restatements, late filings, repeated auditor changes and stock-exchange rule notices. Each check scores 70 if clear. Industry risk counts for half of the Environmental and Social pillars, the way major ESG raters weigh exposure: high-impact industries (oil, chemicals, mining, airlines, heavy manufacturing) and high-labor-risk industries (construction, meatpacking, warehousing, retail) start lower. An automatic grade tops out at B until a full report is written. Where we've added research notes, they count too (Good 92, Watch 50, Concern 20).</p>
       <p>CEO pay ratio: under 200:1 is Good, 200–400:1 is Watch, over 400:1 is Concern.</p>
       <p>Industry flags come from each company's industry classification and a list of well-known companies in each business. They never change the score; they only mark stocks you said you want to avoid.</p>
     </div>
@@ -230,7 +237,7 @@ const P={g:92,w:58,c:20};
 const PN={E:'Environmental',S:'Social',G:'Governance'};
 const IND={
   E:['Carbon footprint','Clean energy','Waste management','Resource use'],
-  S:['Labor standards','Employee treatment','Human & consumer rights','Diversity & community'],
+  S:['Labor standards','Employee treatment','Human & consumer rights','Diversity & community','Right to repair'],
   G:['Board accountability','Transparency','Executive pay','Anti-corruption']};
 const PEND={E:'Emissions (EPA greenhouse gas data), renewable energy use, waste and water, EPA enforcement cases.',S:'OSHA safety violations, NLRB labor cases, consumer and human-rights lawsuits, workforce diversity disclosures.',G:'Board independence and CEO pay ratio (SEC proxy statement), restatements, bribery and fraud enforcement.'};
 const EXC=[['t','tob','Tobacco'],['a','alc','Alcohol'],['g','gam','Gambling'],['w','wep','Weapons & firearms'],['f','fos','Fossil fuels'],['m','min','Mining'],['z','zon','Conflict-zone ties']];
@@ -253,8 +260,9 @@ const SAMPLES=(window.SAMPLES||[]).map(c=>{c.sc={};['E','S','G'].forEach(k=>c.sc
 let ALL=[],BY={},REP={},AUTO={},NOTES={},TIES={},TSRC={};
 const ALIAS={GOOG:'GOOGL'};
 const repOf=t=>REP[t]||REP[ALIAS[t]];
-const AP={k:75,w:50,c:20};
-const NOTE_PILLAR={'Carbon footprint':'E','Clean energy':'E','Fossil fuel financing':'E','Human & consumer rights':'S','Consumer rights':'S','Community impact':'S','Employee treatment':'S','Labor standards':'S','Board accountability':'G','Executive pay':'G','Regulatory record':'G','Transparency':'G','Anti-corruption':'G'};
+const AP={k:70,w:50,c:20},EXP={k:70,w:50,c:25};
+const EXT={E:{c:'Its industry is among the highest-impact for emissions and pollution, which raises its environmental risk.',w:'Its industry has an above-average environmental footprint.',k:'Its industry has a low direct environmental footprint.'},S:{w:'Its industry has higher-than-average worker safety and labor risks.',k:'Its industry has typical worker safety and labor risks.'}};
+const NOTE_PILLAR={'Carbon footprint':'E','Clean energy':'E','Fossil fuel financing':'E','Human & consumer rights':'S','Consumer rights':'S','Community impact':'S','Employee treatment':'S','Labor standards':'S','Right to repair':'S','Board accountability':'G','Executive pay':'G','Regulatory record':'G','Transparency':'G','Anti-corruption':'G'};
 const fmtT=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+' million':Math.round(n/1000).toLocaleString()+',000';
 function autoOf(t){
   if(t==='_meta')return null;const a=AUTO[t];if(!a||!Array.isArray(a.e)||!Array.isArray(a.g))return null;
@@ -264,13 +272,14 @@ function autoOf(t){
   if(ec==='n')et='Runs heavy-industry operations, but we could not match its facilities in EPA emissions data yet.';
   else if(!tn)et='No US facilities large enough to report emissions to the EPA (25,000+ tonnes a year).';
   else et=`EPA records about ${fmtT(tn)} tonnes of direct greenhouse gas emissions from its US facilities in ${EPA_YEAR}`+(it!=null?`, roughly ${Number(it).toLocaleString()} tonnes per $1M of revenue`:'')+(ec==='k'?', which is low for its size.':ec==='w'?', a moderately high level.':', among the highest levels.');
-  a.E=[[ec,et]];
+  const rx=Array.isArray(a.r)?a.r:['k','k'];a.E=[[ec,et],[rx[0],EXT.E[rx[0]]||EXT.E.k]];
   const sd=Array.isArray(a.s)?a.s:null;
   if(sd){const [ser,wil,rpt,pen,ins,bw,ee,,rv,cs]=sd.map(Number);const $f=n=>'$'+Math.round(n).toLocaleString();
     a.S=[
       wil>=1||pen>=500000?['c',`OSHA cited it for ${ser} serious, ${wil} willful and ${rpt} repeat safety violations since 2021, with ${$f(pen)} in penalties.`]:ser>=5||pen>=100000?['w',`OSHA cited it for ${ser} serious and ${rpt} repeat safety violations since 2021, with ${$f(pen)} in penalties.`]:['k',ins?`OSHA recorded ${ins} inspection${ins===1?'':'s'} under its name since 2021, with no major violations.`:'No OSHA safety violations found under its name since 2021.'],
       rv||bw>=1e6?['c',`Labor Department wage cases since 2021 found ${$f(bw)} in back wages owed to ${ee.toLocaleString()} workers${rv?', and named it a repeat violator':''}.`]:bw>=1e5?['w',`Labor Department wage cases since 2021 found ${$f(bw)} in back wages owed to ${ee.toLocaleString()} workers.`]:['k',cs?`${cs} wage-and-hour case${cs===1?'':'s'} since 2021, with small amounts owed.`:'No wage-and-hour violations found under its name since 2021.']];
   }else a.S=[['n','']];
+  a.S.push([rx[1],EXT.S[rx[1]]||EXT.S.k]);
   a.G=[
     rd?['c',`Restated past financial results in an SEC filing (${rd}).`]:['k','No restatements of financial results since 2021.'],
     late>=2?['c',`Filed ${late} notices that its annual or quarterly reports would be late, since 2023.`]:late===1?['w','Filed 1 notice that a required report would be late, since 2023.']:['k','Annual and quarterly reports filed on time since 2023.'],
@@ -278,7 +287,7 @@ function autoOf(t){
     lst>=2?['c',`Received ${lst} stock-exchange notices about breaking listing rules since 2024.`]:lst===1?['w','Received a stock-exchange notice about breaking listing rules since 2024.']:['k','No stock-exchange rule notices since 2024.']];
   const nt=notesOf(t),NP={g:92,w:50,c:20};a.noteN=0;
   const extra={E:[],S:[],G:[]};if(nt)nt.notes.forEach(n=>{const k=NOTE_PILLAR[n[1]];if(k&&NP[n[0]]!=null){extra[k].push(NP[n[0]]);a.noteN++}});
-  a.sc={};['E','S','G'].forEach(k=>{const v=a[k].filter(i=>i[0]!=='n').map(i=>AP[i[0]]).concat(extra[k]);a.sc[k]=v.length?avg(v):null});
+  a.sc={};['E','S','G'].forEach(k=>{const rows=k==='G'?a[k]:a[k].slice(0,-1),ex=k==='G'?null:EXP[a[k][a[k].length-1][0]];const v=rows.filter(i=>i[0]!=='n').map(i=>AP[i[0]]).concat(extra[k]);const b=v.length?avg(v):null;a.sc[k]=ex==null?b:b==null?ex:Math.round((b+ex)/2)});
   const ps=['E','S','G'].map(k=>a.sc[k]).filter(v=>v!=null);
   a.o=Math.round(ps.reduce((x,y)=>x+y,0)/ps.length);a.gr=a.o>=80?'A':a.o>=68?'B':a.o>=55?'C':a.o>=40?'D':'F';
   return a;
@@ -361,9 +370,9 @@ ${st.full?method:''}
 function renderAuto(s,a){
   const h=hits(s),fl=flagsOf(s);
   const lab={k:'No red flag',w:'Watch',c:'Concern',n:'Not checked'};
-  const LBL={E:['Direct emissions'],S:['Workplace safety','Wages & hours'],G:['Restatements','Filing on time','Auditor changes','Exchange notices']};
-  const pil=k=>{const v=a.sc[k];const rows=k==='S'&&!Array.isArray(a.s)?`<li><span class="chip n"><i></i>Labor & safety</span><p>Coming soon: OSHA workplace safety and labor case records.</p></li>`:a[k].map((it,i)=>`<li><span class="chip ${it[0]==='k'?'g':it[0]}"><i></i>${LBL[k][i]}</span><p>${esc(it[1])}</p></li>`).join('');
-    return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3>${v!=null?`<span class="pill ${tone(v)}">${v>=68?'No red flags':v>=50?'Some flags':'Red flags'}</span><span class="num">${v}<small> /100</small></span>`:`<span class="pill" style="background:var(--panel);color:var(--mute);border:1px solid var(--line)">Not checked yet</span>`}</div>${v!=null?`<div class="bar"><span class="fill ${tone(v)}" style="width:${v}%"></span></div>`:''}<ul class="ind"${v==null?' style="margin-top:12px"':''}>${rows}</ul></section>`};
+  const LBL={E:['Direct emissions','Industry impact'],S:['Workplace safety','Wages & hours','Industry labor risk'],G:['Restatements','Filing on time','Auditor changes','Exchange notices']};
+  const pil=k=>{const v=a.sc[k];const rows=k==='S'&&!Array.isArray(a.s)?`<li><span class="chip n"><i></i>Labor & safety</span><p>Coming soon: OSHA workplace safety and labor case records.</p></li><li><span class="chip ${a.S[1][0]==='k'?'g':a.S[1][0]}"><i></i>Industry labor risk</span><p>${esc(a.S[1][1])}</p></li>`:a[k].map((it,i)=>`<li><span class="chip ${it[0]==='k'?'g':it[0]}"><i></i>${LBL[k][i]}</span><p>${esc(it[1])}</p></li>`).join('');
+    return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3>${v!=null?`<span class="pill ${tone(v)}">${a[k].some(i=>i[0]==='c')?'Red flags':a[k].some(i=>i[0]==='w')?'Some flags':'No red flags'}</span><span class="num">${v}<small> /100</small></span>`:`<span class="pill" style="background:var(--panel);color:var(--mute);border:1px solid var(--line)">Not checked yet</span>`}</div>${v!=null?`<div class="bar"><span class="fill ${tone(v)}" style="width:${v}%"></span></div>`:''}<ul class="ind"${v==null?' style="margin-top:12px"':''}>${rows}</ul></section>`};
   const nt=notesOf(s[0]);
   const why=k=>k==='z'?'On an official list. See Conflict-zone ties above.':nt&&typeof nt.x==='string'&&nt.x.includes(k)?'Flagged by our research; see the research notes above.':(a.x||'').includes(k)?`SEC industry code ${a.sic}.`:s[7]==='k'?`Its main business is ${name(k).toLowerCase()}.`:`Flagged from its industry: ${s[3]}.`;
   const nf=fl.length;
@@ -446,20 +455,21 @@ function fromHash(){
   return false;
 }
 
-let sIdx=-1;
+let sIdx=-1,listT=0;
 function hideSugg(){$('sugg').hidden=true;$('q').setAttribute('aria-expanded','false');$('q').removeAttribute('aria-activedescendant');sIdx=-1}
+const hl=(txt,q)=>{const i=txt.toLowerCase().indexOf(q.toLowerCase());return i<0||!q?esc(txt):esc(txt.slice(0,i))+'<mark>'+esc(txt.slice(i,i+q.length))+'</mark>'+esc(txt.slice(i+q.length))};
 function renderSugg(){
   const q=st.q.trim(),box=$('sugg');
   if(!q){hideSugg();return}
   if(!ALL.length){box.innerHTML=`<div class="smore"><span class="ispin" aria-hidden="true"></span> Loading stocks…</div>`;box.hidden=false;return}
   const [r]=results(),ql=q.toLowerCase(),rk=x=>{const t=x[0].toLowerCase(),n=x[1].toLowerCase();return t===ql?0:n.startsWith(ql)?1:t.startsWith(ql)?2:n.split(/[\s.,&-]+/).some(w=>w.startsWith(ql))?3:4};
   const top=r.slice().sort((x,y)=>rk(x)-rk(y)||(y[5]||0)-(x[5]||0)).slice(0,6);
-  box.innerHTML=top.length?top.map((s,i)=>{const p=gradeOf(s[0]),h=hits(s);return `<button type="button" role="option" id="sg${i}" data-t="${esc(s[0])}" aria-selected="${i===sIdx}">${logo(s[0],s[1])}<span><b>${esc(s[1])}</b><small>${esc(s[0])}${h.length?' · Avoid: '+esc(h.join(', ')):s[3]?' · '+esc(s[3]):''}</small></span>${p?`<span class="mg ${tone(p.o)}${repOf(s[0])?'':' au'}" aria-label="Grade ${p.gr}">${p.gr}</span>`:''}</button>`}).join('')+(r.length>6?`<div class="smore">${r.length.toLocaleString()} matches · all listed below ↓</div>`:''):`<div class="smore">No stocks match “${esc(q)}”. Try a company name or ticker.</div>`;
+  box.innerHTML=top.length?top.map((s,i)=>{const p=gradeOf(s[0]),h=hits(s);return `<button type="button" role="option" id="sg${i}" data-t="${esc(s[0])}" aria-selected="${i===sIdx}">${logo(s[0],s[1])}<span><b>${hl(s[1],q)}</b><small>${hl(s[0],q)}${h.length?' · Avoid: '+esc(h.join(', ')):s[3]?' · '+esc(s[3]):''}</small></span>${p?`<span class="mg ${tone(p.o)}${repOf(s[0])?'':' au'}" aria-label="Grade ${p.gr}">${p.gr}</span>`:''}</button>`}).join('')+(r.length>6?`<div class="smore">${r.length.toLocaleString()} matches · all listed below ↓</div>`:''):`<div class="smore">No stocks match “${esc(q)}”. Try a company name or ticker.</div>`;
   box.hidden=false;$('q').setAttribute('aria-expanded','true');
   if(sIdx>=0)$('q').setAttribute('aria-activedescendant','sg'+sIdx);else $('q').removeAttribute('aria-activedescendant');
 }
-function pick(t){hideSugg();select(t);if(matchMedia('(max-width:900px)').matches)$('q').blur()}
-$('q').addEventListener('input',e=>{st.q=e.target.value;st.shown=PAGE;sIdx=-1;document.querySelector('.top').classList.toggle('compact',!!st.q.trim());renderList();renderSugg()});
+function pick(t){hideSugg();if(listT){clearTimeout(listT);listT=0;renderList();$('list').classList.remove('busy')}select(t);if(matchMedia('(max-width:900px)').matches)$('q').blur()}
+$('q').addEventListener('input',e=>{st.q=e.target.value;st.shown=PAGE;sIdx=-1;document.querySelector('.top').classList.toggle('compact',!!st.q.trim());renderSugg();$('list').classList.add('busy');clearTimeout(listT);listT=setTimeout(()=>{renderList();$('list').classList.remove('busy')},140)});
 $('q').addEventListener('focus',()=>{if(st.q.trim())renderSugg()});
 $('q').addEventListener('blur',()=>setTimeout(hideSugg,180));
 $('q').addEventListener('keydown',e=>{
