@@ -184,6 +184,50 @@ a.full{display:grid;place-items:center;text-decoration:none}
 .mg{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 13px "Inter Tight",sans-serif;vertical-align:1px;margin-left:4px}
 .mg.au,.gbig.au{background:transparent;border:2px solid currentColor}
 .mg.g{background:var(--gb);color:var(--g)}.mg.w{background:var(--wb);color:var(--w)}.mg.c{background:var(--cb);color:var(--c)}
+
+/* ---- data-table look for the list and report ---- */
+#list{display:block;border-top:1px solid var(--ink)}
+.row{grid-template-columns:30px minmax(0,1fr) auto;gap:14px;padding:11px 10px 11px 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;background:none}
+.row:hover{border-color:var(--line);background:var(--panel)}
+.row.on{border-color:var(--line);box-shadow:inset 3px 0 0 var(--g);background:var(--panel)}
+.row .rt b{font-weight:600}
+.capv{font-variant-numeric:tabular-nums}
+.gsq{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:4px;font:700 15px "Inter Tight",sans-serif;color:#fff;flex:none}
+.gsq.g{background:var(--g)}.gsq.w{background:var(--w)}.gsq.c{background:var(--c)}
+.gsq.au{background:none;border:1.5px solid currentColor}.gsq.au.g{color:var(--g)}.gsq.au.w{color:var(--w)}.gsq.au.c{color:var(--c)}
+.gsq.n{background:none;color:var(--mute);border:1px dashed var(--line)}
+.showmore{border-radius:4px}
+.card{border-radius:6px;box-shadow:none}
+.ch h2{letter-spacing:-.01em}
+.gbig{border-radius:6px;width:60px;height:60px;font-size:30px}
+.verdict{margin:18px 0 4px}
+.calc{margin:6px 0 2px;font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums;line-height:1.5}
+.calc b{color:var(--ink)}
+.calc.ov{margin:10px 0 0;padding:10px 12px;background:var(--panel);border-left:3px solid var(--line)}
+.pil{background:none;border:0;border-top:2px solid var(--ink);border-radius:0;padding:12px 0 0;margin-top:26px}
+.ph h3{font-size:18px}
+.num{font-size:22px}.num small{margin-left:2px}
+.num.sm{font:600 14px Inter,sans-serif;color:var(--mute)}
+.ind{gap:0;border-top:0;padding-top:4px}
+.ind li{grid-template-columns:168px minmax(0,1fr) 38px;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ind li:last-child{border-bottom:0}
+.il b{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.il small{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.sw{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.sw.g{color:var(--g)}.sw.w{color:var(--w)}.sw.c{color:var(--c)}.sw.n{color:var(--mute)}
+.ind p{padding-top:0;font-size:14px;color:var(--ink);opacity:.82}
+.pt{text-align:right;font:600 15px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.you{color:var(--c)}
+.ctry{display:block;margin-top:8px}
+.ctry li{display:inline;padding:0;border:0;background:none;border-radius:0;font-size:14px}
+.ctry li:not(:last-child)::after{content:", "}
+.ctry li.hl{font-weight:700;border:0}
+.cnote{font-size:13.5px}
+.srcs{gap:6px 16px}
+.srcs a{padding:0;border:0;background:none;border-radius:0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.srcs a:hover{text-decoration-color:currentColor;border:0}
+.full{border-radius:4px}
+@media(max-width:560px){.ind li{grid-template-columns:minmax(0,1fr) 34px;grid-template-areas:"l p" "t t"}.il{grid-area:l}.pt{grid-area:p}.ind li>p{grid-area:t}}
 </style>
 </head>
 <body>
@@ -257,6 +301,12 @@ const hue=t=>[...t].reduce((h,ch)=>(h*31+ch.charCodeAt(0))%360,7);
 const ini=n=>n.replace(/[^A-Za-z0-9 &]/g,' ').split(/[\s&]+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?';
 const money=m=>!m?'—':m>=1e6?'$'+(m/1e6).toFixed(2)+'T':m>=1e3?'$'+(m/1e3).toFixed(1)+'B':'$'+Math.round(m)+'M';
 const hashOf=t=>t.toLowerCase().replace(/\./g,'-');
+const SW={g:'Good',k:'Clear',w:'Watch',c:'Concern',n:'Not checked'},SC={g:'g',k:'g',w:'w',c:'c',n:'n'};
+const XW={E:{k:'Low',w:'Elevated',c:'Very high'},S:{k:'Typical',w:'Elevated',c:'Very high'}};
+const irow=(label,code,text,pts,word,sub)=>`<li><div class="il"><b>${label}</b><span class="sw ${SC[code]||'n'}">${word||SW[code]||''}</span>${sub?`<small>${sub}</small>`:''}</div><p>${text}</p><span class="pt">${pts==null||pts===''?'':pts}</span></li>`;
+const sumTxt=(v,res)=>v.length>1?`(${v.join(' + ')}) ÷ ${v.length} = ${res}`:`${res}`;
+const sq=(gr,o,au)=>`<span class="gsq ${tone(o)}${au?' au':''}" aria-label="${au?'Automatic score':'Researched grade'} ${gr}">${gr}</span>`;
+const overallTxt=x=>{const ks=['E','S','G'].filter(k=>x.sc[k]!=null);return `Overall: (${ks.map(k=>PN[k]+' '+x.sc[k]).join(' + ')}) ÷ ${ks.length} = <b>${x.o}</b>, which is a ${x.gr}. Grade scale: A 80+, B 68+, C 55+, D 40+, F below 40.`};
 
 const SAMPLES=(window.SAMPLES||[]).map(c=>{c.sc={};['E','S','G'].forEach(k=>c.sc[k]=avg(c[k].map(i=>P[i[0]])));c.o=Math.round((c.sc.E+c.sc.S+c.sc.G)/3);c.gr=c.o>=80?'A':c.o>=68?'B':c.o>=55?'C':c.o>=40?'D':'F';return c});
 
@@ -289,8 +339,8 @@ function autoOf(t){
     aud>=2?['w',`Changed auditors ${aud} times since 2023.`]:['k','No repeated auditor changes since 2023.'],
     lst>=2?['c',`Received ${lst} stock-exchange notices about breaking listing rules since 2024.`]:lst===1?['w','Received a stock-exchange notice about breaking listing rules since 2024.']:['k','No stock-exchange rule notices since 2024.']];
   const nt=notesOf(t),NP={g:92,w:50,c:20};a.noteN=0;
-  const extra={E:[],S:[],G:[]};if(nt)nt.notes.forEach(n=>{const k=NOTE_PILLAR[n[1]];if(k&&NP[n[0]]!=null){extra[k].push(NP[n[0]]);a.noteN++}});
-  a.sc={};['E','S','G'].forEach(k=>{const rows=k==='G'?a[k]:a[k].slice(0,-1),ex=k==='G'?null:EXP[a[k][a[k].length-1][0]];const v=rows.filter(i=>i[0]!=='n').map(i=>AP[i[0]]).concat(extra[k]);const b=v.length?avg(v):null;a.sc[k]=ex==null?b:b==null?ex:Math.round((b+ex)/2)});
+  const extra={E:[],S:[],G:[]};a.nrow={E:[],S:[],G:[]};a.nother=[];if(nt)nt.notes.forEach(n=>{const k=NOTE_PILLAR[n[1]];if(k&&NP[n[0]]!=null){extra[k].push(NP[n[0]]);a.nrow[k].push([n,NP[n[0]]]);a.noteN++}else a.nother.push(n)});a.calc={};
+  a.sc={};['E','S','G'].forEach(k=>{const rows=k==='G'?a[k]:a[k].slice(0,-1),ex=k==='G'?null:EXP[a[k][a[k].length-1][0]];const v=rows.filter(i=>i[0]!=='n').map(i=>AP[i[0]]).concat(extra[k]);const b=v.length?avg(v):null;a.sc[k]=ex==null?b:b==null?ex:Math.round((b+ex)/2);a.calc[k]={v,b,ex}});
   const ps=['E','S','G'].map(k=>a.sc[k]).filter(v=>v!=null);
   a.o=Math.round(ps.reduce((x,y)=>x+y,0)/ps.length);a.gr=a.o>=80?'A':a.o>=68?'B':a.o>=55?'C':a.o>=40?'D':'F';
   return a;
@@ -302,9 +352,9 @@ const flagsOf=s=>{const a=AUTO[s[0]],n=notesOf(s[0]);return [...new Set((s[6]||'
 const tieTxt=t=>{const v=tieOf(t);return v?v.map(x=>x[1]).join(' '):''};
 function extraSecs(s){
   const a=AUTO[s[0]],n=a&&Array.isArray(a.n)?a.n:null,tie=tieOf(s[0]);let o='';
-  if(tie)o+=`<section class="pil"><div class="ph"><h3>Conflict-zone ties</h3><span class="pill c">On an official list</span></div><ul class="ind" style="margin-top:12px">${tie.map(([l,txt])=>`<li><span class="chip c"><i></i>${esc((TSRC[l]||[l])[0])}</span><p>${esc(txt)}</p></li>`).join('')}</ul><div class="srcs" style="margin-top:12px">${[...new Set(tie.map(x=>x[0]))].filter(l=>TSRC[l]).map(l=>`<a href="${esc(TSRC[l][1])}" target="_blank" rel="noopener">${esc(TSRC[l][2]||TSRC[l][0])}</a>`).join('')}</div></section>`;
+  if(tie)o+=`<section class="pil"><div class="ph"><h3>Conflict-zone ties</h3></div><p class="calc">From official lists. This doesn't change the score; use the Conflict-zone ties filter to avoid it.</p><ul class="ind">${tie.map(([l,txt])=>irow(esc((TSRC[l]||[l])[0]),'c',esc(txt),'','Listed')).join('')}</ul><div class="srcs" style="margin-top:12px">${[...new Set(tie.map(x=>x[0]))].filter(l=>TSRC[l]).map(l=>`<a href="${esc(TSRC[l][1])}" target="_blank" rel="noopener">${esc(TSRC[l][2]||TSRC[l][0])}</a>`).join('')}</div></section>`;
   if(n&&Array.isArray(n[0])&&n[0].length){const cs=n[0].map(String),hl=new Set(['Israel','Russia','China','Myanmar','Palestine','Ukraine','Sudan','Syria','Yemen','Iran']);
-    o+=`<section class="pil"><div class="ph"><h3>Where it operates</h3><span class="pill" style="background:var(--panel);color:var(--ink);border:1px solid var(--line)">${cs.length} ${cs.length===1?'country':'countries'}</span></div><p class="cnote">Countries named in the subsidiary list (Exhibit 21) of its ${esc(n[2]?n[2].slice(0,4):'')} ${esc(n[1]||'annual report')}. Companies only have to list their main subsidiaries, so this can be incomplete.</p><ul class="ctry">${cs.map(c=>`<li${hl.has(c)?' class="hl"':''}>${esc(c)}</li>`).join('')}</ul></section>`}
+    o+=`<section class="pil"><div class="ph"><h3>Where it operates</h3><span class="num sm">${cs.length} ${cs.length===1?'country':'countries'}</span></div><p class="cnote">Countries named in the subsidiary list (Exhibit 21) of its ${esc(n[2]?n[2].slice(0,4):'')} ${esc(n[1]||'annual report')}. Companies only have to list their main subsidiaries, so this can be incomplete.</p><ul class="ctry">${cs.map(c=>`<li${hl.has(c)?' class="hl"':''}>${esc(c)}</li>`).join('')}</ul></section>`}
   return o;
 }
 function scoreRep(r){
@@ -343,30 +393,31 @@ function renderList(){
   const [r,nb]=results();
   $('count').textContent=`${r.length.toLocaleString()} ${r.length===1?'stock':'stocks'}`+(nb?` · ${nb.toLocaleString()} flagged by your filters`:'')+(r.length>st.shown?` · showing ${st.shown}`:'');
   const vis=r.slice(0,st.shown);
-  $('list').innerHTML=r.length?vis.map(s=>{const h=hits(s),on=s[0]===st.sel&&!st.sample;const fr=repOf(s[0]),p=fr||autoOf(s[0]);return `<button class="row${on?' on':''}${h.length?' ex':''}" data-t="${esc(s[0])}" aria-pressed="${on}">${logo(s[0],s[1])}<span class="rt"><b>${esc(s[1])}${p?` <span class="mg ${tone(p.o)}${fr?'':' au'}" aria-label="${fr?'Researched grade':'Automatic score'} ${p.gr}" title="${fr?'Full researched report':'Automatic score'}">${p.gr}</span>`:''}</b><small>${esc(s[0])}${s[3]?' · '+esc(s[3]):''}</small>${h.length?`<em class="tag">Avoid: ${esc(h.join(', '))}</em>`:''}</span><span class="capv"><b>${s[4]!=null?'$'+s[4].toFixed(2):'—'}</b>${money(s[5])}</span></button>`}).join('')+(r.length>st.shown?`<button class="showmore" id="moreRows">Show ${Math.min(PAGE,r.length-st.shown)} more</button>`:''):`<div class="empty">No stocks match “${esc(st.q)}”. Try the company name or its ticker.</div>`;
+  $('list').innerHTML=r.length?vis.map(s=>{const h=hits(s),on=s[0]===st.sel&&!st.sample;const fr=repOf(s[0]),p=fr||autoOf(s[0]);return `<button class="row${on?' on':''}${h.length?' ex':''}" data-t="${esc(s[0])}" aria-pressed="${on}">${p?sq(p.gr,p.o,!fr):'<span class="gsq n">–</span>'}<span class="rt"><b>${esc(s[1])}</b><small>${esc(s[0])}${s[3]?' · '+esc(s[3]):''}</small>${h.length?`<em class="tag">Avoid: ${esc(h.join(', '))}</em>`:''}</span><span class="capv"><b>${s[4]!=null?'$'+s[4].toFixed(2):'—'}</b>${money(s[5])}</span></button>`}).join('')+(r.length>st.shown?`<button class="showmore" id="moreRows">Show ${Math.min(PAGE,r.length-st.shown)} more</button>`:''):`<div class="empty">No stocks match “${esc(st.q)}”. Try the company name or its ticker.</div>`;
 }
 function excRows(flagOf,txt){
-  return EXC.map(([k,,l])=>{const f=flagOf(k);return `<li><span class="chip ${f?'c':'n'}"><i></i>${l}</span><p>${f?esc(txt(k))+(st.avoid.has(k)?' <strong style="color:var(--c)">You avoid this.</strong>':''):(k==='z'?'Not on the official lists we check.':'No match in the automatic industry screen.')}</p></li>`}).join('');
+  return EXC.map(([k,,l])=>{const f=flagOf(k);return irow(l,f?'c':'k',f?esc(txt(k))+(st.avoid.has(k)?' <strong class="you">You avoid this.</strong>':''):(k==='z'?'Not on the official lists we check.':'No match in the automatic industry screen.'),'',f?'Flagged':'None')}).join('');
 }
 function renderReport(s,r){
   const h=hits(s);
-  const pil=k=>{const v=r.sc[k];if(v==null)return '';return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3><span class="pill ${tone(v)}">${rate(v)}</span><span class="num">${v}<small> /100</small></span></div><div class="bar"><span class="fill ${tone(v)}" style="width:${v}%"></span></div><ul class="ind">${r[k].map((it,i)=>`<li><span class="chip ${it[0]}"><i></i>${IND[k][i]}</span><p>${it[0]==='n'?'Not yet checked.':esc(it[1])}</p></li>`).join('')}</ul></section>`};
-  const ex=EXC.map(([k,,l])=>{const o=r.x[k];const auto=flagsOf(s).includes(k);const t=o?o[0]:auto?'c':'g';const txt=o?o[1]:k==='z'&&auto?'On an official list. See Conflict-zone ties above.':auto?`Flagged from its industry: ${s[3]}.`:k==='z'?'Not on the official lists we check.':`None found in our research.`;return `<li><span class="chip ${t}"><i></i>${l}</span><p>${esc(txt)}${t!=='g'&&st.avoid.has(k)?' <strong style="color:var(--c)">You avoid this.</strong>':''}</p></li>`}).join('');
+  const pil=k=>{const v=r.sc[k];if(v==null)return '';const pts=r[k].filter(i=>i[0]!=='n').map(i=>P[i[0]]),nn=r[k].length-pts.length;return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3><span class="num">${v}<small>/100</small></span></div><p class="calc">${sumTxt(pts,v)}${nn?` · ${nn} not checked, left out`:''}</p><ul class="ind">${r[k].map((it,i)=>irow(IND[k][i],it[0],it[0]==='n'?'Not yet checked.':esc(it[1]),it[0]==='n'?'':P[it[0]])).join('')}</ul></section>`};
+  const ex=EXC.map(([k,,l])=>{const o=r.x[k];const auto=flagsOf(s).includes(k);const t=o?o[0]:auto?'c':'g';const txt=o?o[1]:k==='z'&&auto?'On an official list. See Conflict-zone ties above.':auto?`Flagged from its industry: ${s[3]}.`:k==='z'?'Not on the official lists we check.':`None found in our research.`;return irow(l,t==='g'?'k':t,esc(txt)+(t!=='g'&&st.avoid.has(k)?' <strong class="you">You avoid this.</strong>':''),'',t==='g'?'None':t==='w'?'Minor':'Flagged')}).join('');
   const nf=EXC.filter(([k])=>(r.x[k]&&r.x[k][0]==='c')||flagsOf(s).includes(k)).length,nm=EXC.filter(([k])=>r.x[k]&&r.x[k][0]==='w').length;
   const srcs=r.src,shown=st.allSrc?srcs:srcs.slice(0,4);
-  const method=`<div class="method"><p style="margin:0">Indicator points: Good 92, Watch 58, Concern 20. Pillar = average of its checked indicators. Overall = average of the pillars. ${r.cov} of 12 indicators checked.</p><div class="scroll"><table><thead><tr><th>Pillar</th><th class="n">Good</th><th class="n">Watch</th><th class="n">Concern</th><th class="n">Not checked</th><th class="n">Score</th></tr></thead><tbody>${['E','S','G'].map(k=>{const n=x=>r[k].filter(i=>i[0]===x).length;return `<tr><td>${PN[k]}</td><td class="n">${n('g')}</td><td class="n">${n('w')}</td><td class="n">${n('c')}</td><td class="n">${n('n')}</td><td class="n">${r.sc[k]??'—'}</td></tr>`}).join('')}<tr><td><b>Overall</b></td><td></td><td></td><td></td><td></td><td class="n"><b>${r.o} (${r.gr})</b></td></tr></tbody></table></div></div>`;
+  const method=`<div class="method"><p style="margin:0">Indicator points: Good 92, Watch 58, Concern 20. Pillar = average of its checked indicators. Overall = average of the pillars. ${r.cov} of ${r.E.length+r.S.length+r.G.length} indicators checked.</p><div class="scroll"><table><thead><tr><th>Pillar</th><th class="n">Good</th><th class="n">Watch</th><th class="n">Concern</th><th class="n">Not checked</th><th class="n">Score</th></tr></thead><tbody>${['E','S','G'].map(k=>{const n=x=>r[k].filter(i=>i[0]===x).length;return `<tr><td>${PN[k]}</td><td class="n">${n('g')}</td><td class="n">${n('w')}</td><td class="n">${n('c')}</td><td class="n">${n('n')}</td><td class="n">${r.sc[k]??'—'}</td></tr>`}).join('')}<tr><td><b>Overall</b></td><td></td><td></td><td></td><td></td><td class="n"><b>${r.o} (${r.gr})</b></td></tr></tbody></table></div></div>`;
   return `<article class="card">
-<div class="ch">${logo(s[0],s[1],1)}<div><h2>${esc(s[1])}</h2><span class="tk">${esc(s[0])}</span><span class="secl">${esc(s[3]||s[2]||'')}</span></div><button class="x" id="close" aria-label="Close report">×</button></div>
+<div class="ch"><div><h2>${esc(s[1])}</h2><span class="tk">${esc(s[0])}</span><span class="secl">${esc(s[3]||s[2]||'')}</span></div><button class="x" id="close" aria-label="Close report">×</button></div>
 ${r.news?`<p class="sampleb">${esc(r.news)}</p>`:''}
 ${h.length?`<p class="warn">Conflicts with your filters: ${esc(h.join(', '))}</p>`:''}
-<div class="verdict"><span class="gbig ${tone(r.o)}">${r.gr}</span><div><b>${r.o}/100 · ${WORD[r.gr]}${r.pre?' · Preliminary':''}</b><p>${esc(r.sum)}</p></div></div>
+<div class="verdict"><span class="gbig ${tone(r.o)}">${r.gr}</span><div><b>${r.o}/100 · ${WORD[r.gr]} · Researched report${r.pre?' · Preliminary':''}</b><p>${esc(r.sum)}</p></div></div>
+<p class="calc ov">${overallTxt(r)} Each indicator is Good (92 points), Watch (58) or Concern (20), shown on the right.</p>
 ${['E','S','G'].map(pil).join('')}
 ${extraSecs(s)}
-<section class="pil"><div class="ph"><h3>Industry exclusions</h3><span class="pill ${nf?'c':nm?'w':'g'}">${nf?nf+' flagged':nm?nm+' minor':'None flagged'}</span></div><ul class="ind" style="margin-top:12px">${ex}</ul></section>
+<section class="pil"><div class="ph"><h3>Industry exclusions</h3><span class="num sm">${nf?nf+' flagged':nm?nm+' minor':'None flagged'}</span></div><p class="calc">These don't change the score. They mark stocks you chose to avoid.</p><ul class="ind">${ex}</ul></section>
 <p class="h4">Sources · ${srcs.length}</p><div class="srcs">${shown.map(([d,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(d)}</a>`).join('')}${srcs.length>4?`<button class="more" id="more">${st.allSrc?'Show fewer':'Show all '+srcs.length}</button>`:''}</div>
 <div class="meta"><div>Type<b>Stock</b></div><div>Sector<b>${esc(s[2]||'—')}</b></div><div>Market cap<b>${money(s[5])}</b></div><div>Price<b>${s[4]!=null?'$'+s[4].toFixed(2):'—'}</b></div></div>
-<p class="stamp">Researched ${esc(r.as)} · ${r.cov} of 12 indicators checked · Price from the ${PRICE_DATE} listing</p>
-<button class="full" id="full" aria-expanded="${st.full}">${st.full?'Hide score breakdown ↑':'View full report →'}</button>
+<p class="stamp">Researched ${esc(r.as)} · ${r.cov} of ${r.E.length+r.S.length+r.G.length} indicators checked · Price from the ${PRICE_DATE} listing</p>
+<button class="full" id="full" aria-expanded="${st.full}">${st.full?'Hide score table ↑':'Score table →'}</button>
 ${st.full?method:''}
 </article>`;
 }
@@ -374,27 +425,31 @@ function renderAuto(s,a){
   const h=hits(s),fl=flagsOf(s);
   const lab={k:'No red flag',w:'Watch',c:'Concern',n:'Not checked'};
   const LBL={E:['Direct emissions','Industry impact'],S:['Workplace safety','Wages & hours','Industry labor risk'],G:['Restatements','Filing on time','Auditor changes','Exchange notices']};
-  const pil=k=>{const v=a.sc[k];const rows=k==='S'&&!Array.isArray(a.s)?`<li><span class="chip n"><i></i>Labor & safety</span><p>Coming soon: OSHA workplace safety and labor case records.</p></li><li><span class="chip ${a.S[1][0]==='k'?'g':a.S[1][0]}"><i></i>Industry labor risk</span><p>${esc(a.S[1][1])}</p></li>`:a[k].map((it,i)=>`<li><span class="chip ${it[0]==='k'?'g':it[0]}"><i></i>${LBL[k][i]}</span><p>${esc(it[1])}</p></li>`).join('');
-    return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3>${v!=null?`<span class="pill ${tone(v)}">${a[k].some(i=>i[0]==='c')?'Red flags':a[k].some(i=>i[0]==='w')?'Some flags':'No red flags'}</span><span class="num">${v}<small> /100</small></span>`:`<span class="pill" style="background:var(--panel);color:var(--mute);border:1px solid var(--line)">Not checked yet</span>`}</div>${v!=null?`<div class="bar"><span class="fill ${tone(v)}" style="width:${v}%"></span></div>`:''}<ul class="ind"${v==null?' style="margin-top:12px"':''}>${rows}</ul></section>`};
+  const pil=k=>{const v=a.sc[k],cl=a.calc[k],isX=(i)=>k!=='G'&&i===a[k].length-1;
+    const rows=a[k].map((it,i)=>isX(i)?irow(LBL[k][i],it[0]==='k'?'k':it[0],esc(it[1]),EXP[it[0]],XW[k][it[0]],'Industry risk'):k==='S'&&it[0]==='n'?irow('Labor & safety','n','No Labor Department records to check yet.',''):irow(LBL[k][i],it[0],esc(it[1]),it[0]==='n'?'':AP[it[0]])).join('')
+      +a.nrow[k].map(([n,pt])=>irow(esc(n[1]),n[0],esc(n[2]),pt,null,'Research note')).join('');
+    let c='';if(cl){const has=cl.v.length;c=k==='G'?sumTxt(cl.v,cl.b):has?`Checks: ${sumTxt(cl.v,cl.b)}. Then averaged with industry risk: (${cl.b} + ${cl.ex}) ÷ 2 = ${v}`:`No records to check, so the score is the industry risk: ${cl.ex}`}
+    return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3><span class="num">${v!=null?v+'<small>/100</small>':'—'}</span></div><p class="calc">${c}</p><ul class="ind">${rows}</ul></section>`};
   const nt=notesOf(s[0]);
   const why=k=>k==='z'?'On an official list. See Conflict-zone ties above.':nt&&typeof nt.x==='string'&&nt.x.includes(k)?'Flagged by our research; see the research notes above.':(a.x||'').includes(k)?`SEC industry code ${a.sic}.`:s[7]==='k'?`Its main business is ${name(k).toLowerCase()}.`:`Flagged from its industry: ${s[3]}.`;
   const nf=fl.length;
   const cikP=String(a.c||'').padStart(10,'0');
   const sec=a.c?`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${cikP}&type=&dateb=&owner=include&count=40`:`https://www.sec.gov/edgar/search/`;
   return `<article class="card">
-<div class="ch">${logo(s[0],s[1],1)}<div><h2>${esc(s[1])}</h2><span class="tk">${esc(s[0])}</span><span class="secl">${esc(s[3]||s[2]||'')}</span></div><button class="x" id="close" aria-label="Close report">×</button></div>
+<div class="ch"><div><h2>${esc(s[1])}</h2><span class="tk">${esc(s[0])}</span><span class="secl">${esc(s[3]||s[2]||'')}</span></div><button class="x" id="close" aria-label="Close report">×</button></div>
 ${h.length?`<p class="warn">Conflicts with your filters: ${esc(h.join(', '))}</p>`:''}
-<div class="verdict"><span class="gbig ${tone(a.o)} au">${a.gr}</span><div><b>${a.o}/100 · Automatic score</b><p>Built from public records. It catches red flags but can't prove good practices, so the top automatic grade is B.${nt?' Our research notes below are counted in the score.':' A full researched report is planned.'}</p></div></div>
-${nt?`<section class="pil"><div class="ph"><h3>Research notes</h3><span class="pill" style="background:var(--panel);color:var(--mute);border:1px solid var(--line)">Counted in the score</span></div><ul class="ind" style="margin-top:12px">${nt.notes.map(n=>`<li><span class="chip ${esc(n[0])}"><i></i>${esc(n[1])}</span><p>${esc(n[2])}</p></li>`).join('')}</ul>${Array.isArray(nt.src)&&nt.src.length?`<div class="srcs" style="margin-top:12px">${nt.src.map(([d,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(d)}</a>`).join('')}</div>`:''}</section>`:''}
+<div class="verdict"><span class="gbig ${tone(a.o)} au">${a.gr}</span><div><b>${a.o}/100 · ${WORD[a.gr]} · Automatic score</b><p>Built from public records. It catches red flags but can't prove good practices, so the top automatic grade is B.${a.noteN?' Our research notes are counted in the score.':''}</p></div></div>
+<p class="calc ov">${overallTxt(a)} Points for each check are on the right: Clear 70, Watch 50, Concern 20. Industry risk counts for half of the Environmental and Social scores.</p>
+${a.nother.length?`<section class="pil"><div class="ph"><h3>Other research notes</h3></div><ul class="ind">${a.nother.map(n=>irow(esc(n[1]),n[0],esc(n[2]),'')).join('')}</ul></section>`:''}
 ${['E','S','G'].map(pil).join('')}
 ${extraSecs(s)}
-<section class="pil"><div class="ph"><h3>Industry exclusions</h3><span class="pill ${nf?'c':'g'}">${nf?nf+' flagged':'None flagged'}</span></div>
-<ul class="ind" style="margin-top:12px">${excRows(k=>fl.includes(k),why)}</ul></section>
-<p class="h4">Check the records</p><div class="srcs"><a href="${sec}" target="_blank" rel="noopener">SEC filings</a><a href="https://ghgdata.epa.gov/ghgp/main.do" target="_blank" rel="noopener">EPA emissions (FLIGHT)</a></div>
+<section class="pil"><div class="ph"><h3>Industry exclusions</h3><span class="num sm">${nf?nf+' flagged':'None flagged'}</span></div>
+<ul class="ind">${excRows(k=>fl.includes(k),why)}</ul></section>
+<p class="h4">Sources</p><div class="srcs"><a href="${sec}" target="_blank" rel="noopener">SEC filings</a><a href="https://ghgdata.epa.gov/ghgp/main.do" target="_blank" rel="noopener">EPA emissions (FLIGHT)</a>${nt&&Array.isArray(nt.src)?nt.src.map(([d,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(d)}</a>`).join(''):''}</div>
 <div class="meta"><div>Type<b>Stock</b></div><div>Sector<b>${esc(s[2]||'—')}</b></div><div>Market cap<b>${money(s[5])}</b></div><div>Price<b>${s[4]!=null?'$'+s[4].toFixed(2):'—'}</b></div></div>
 <p class="stamp">Checked automatically ${AUTO_DATE} · EPA data for ${EPA_YEAR} · SEC filings since 2021 · Price from the ${PRICE_DATE} listing</p>
-<button class="full" id="full" aria-expanded="${st.full}">${st.full?'Hide how this was scored ↑':'How this score works →'}</button>
-${st.full?`<div class="method"><p style="margin:0">Each check scores No red flag 75, Watch 50, Concern 20. The pillar score is the average of its checks, and the overall score averages the pillars that have data. Direct emissions come from the EPA Greenhouse Gas Reporting Program, matched to the company by name; governance checks read the company's SEC filing history (8-K items 4.01, 4.02 and 3.01, and late-filing notices); safety and wage checks use Labor Department (OSHA and Wage and Hour Division) cases since 2021, matched to the company by name, so cases filed under a subsidiary's name may be missed.${a.e[3]?` Matched EPA parent company: ${esc(a.e[3])}.`:''}</p></div>`:''}
+<button class="full" id="full" aria-expanded="${st.full}">${st.full?'Hide data details ↑':'Where this data comes from →'}</button>
+${st.full?`<div class="method"><p style="margin:0">Direct emissions come from the EPA Greenhouse Gas Reporting Program, matched to the company by name; governance checks read the company's SEC filing history (8-K items 4.01, 4.02 and 3.01, and late-filing notices); safety and wage checks use Labor Department (OSHA and Wage and Hour Division) cases since 2021, matched to the company by name, so cases filed under a subsidiary's name may be missed.${a.e[3]?` Matched EPA parent company: ${esc(a.e[3])}.`:''}</p></div>`:''}
 </article>`;
 }
 function renderStock(s){
@@ -404,14 +459,14 @@ function renderStock(s){
   const why=k=>s[7]==='k'?`Its main business is ${name(k).toLowerCase()}.`:`Flagged from its industry: ${s[3]}.`;
   const sec=`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(s[0].replace('.','-'))}&type=10-K`;
   return `<article class="card">
-<div class="ch">${logo(s[0],s[1],1)}<div><h2>${esc(s[1])}</h2><span class="tk">${esc(s[0])}</span><span class="secl">${esc(s[3]||s[2]||'')}</span></div><button class="x" id="close" aria-label="Close report">×</button></div>
+<div class="ch"><div><h2>${esc(s[1])}</h2><span class="tk">${esc(s[0])}</span><span class="secl">${esc(s[3]||s[2]||'')}</span></div><button class="x" id="close" aria-label="Close report">×</button></div>
 ${h.length?`<p class="warn">Conflicts with your filters: ${esc(h.join(', '))}</p>`:''}
 <div class="verdict"><span class="gbig n">–</span><div><b>Not rated yet</b><p>The E, S and G research on ${esc(s[1])} isn't finished. The industry screen below is automatic and updates daily.</p></div></div>
-<section class="pil"><div class="ph"><h3>Values rating</h3><span class="pill" style="background:var(--panel);color:var(--mute);border:1px solid var(--line)">Research pending</span></div>
-<ul class="ind pend" style="margin-top:12px">${['E','S','G'].map(k=>`<li><span class="chip n"><i></i>${PN[k]}</span><p>Will check: ${PEND[k]}</p></li>`).join('')}</ul></section>
+<section class="pil"><div class="ph"><h3>Values rating</h3><span class="num sm">Research pending</span></div>
+<ul class="ind pend" style="margin-top:12px">${['E','S','G'].map(k=>irow(PN[k],'n','Will check: '+PEND[k],'','Pending')).join('')}</ul></section>
 ${extraSecs(s)}
-<section class="pil"><div class="ph"><h3>Industry exclusions</h3><span class="pill ${nf?'c':'g'}">${nf?nf+' flagged':'None flagged'}</span></div>
-<ul class="ind" style="margin-top:12px">${excRows(k=>s[6].includes(k),why)}</ul></section>
+<section class="pil"><div class="ph"><h3>Industry exclusions</h3><span class="num sm">${nf?nf+' flagged':'None flagged'}</span></div>
+<ul class="ind">${excRows(k=>s[6].includes(k),why)}</ul></section>
 <p class="h4">Look it up yourself</p><div class="srcs"><a href="${sec}" target="_blank" rel="noopener">SEC filings</a><a href="${SRC.epa[1]}" target="_blank" rel="noopener">EPA enforcement</a><a href="${SRC.osha[1]}" target="_blank" rel="noopener">OSHA inspections</a></div>
 <div class="meta"><div>Type<b>Stock</b></div><div>Sector<b>${esc(s[2]||'—')}</b></div><div>Market cap<b>${money(s[5])}</b></div><div>Price<b>${s[4]!=null?'$'+s[4].toFixed(2):'—'}</b></div></div>
 <p class="stamp">Price from the ${PRICE_DATE} listing · Industry screen updated daily</p>
@@ -419,22 +474,23 @@ ${extraSecs(s)}
 </article>`;
 }
 function renderSample(c){
-  const pil=k=>{const v=c.sc[k];return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3><span class="pill ${tone(v)}">${rate(v)}</span><span class="num">${v}<small> /100</small></span></div><div class="bar"><span class="fill ${tone(v)}" style="width:${v}%"></span></div><ul class="ind">${c[k].map((it,i)=>`<li><span class="chip ${it[0]}"><i></i>${IND[k][i]}</span><p>${esc(it[1])}</p></li>`).join('')}</ul></section>`};
+  const pil=k=>{const v=c.sc[k];return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3><span class="num">${v}<small>/100</small></span></div><p class="calc">${sumTxt(c[k].map(i=>P[i[0]]),v)}</p><ul class="ind">${c[k].map((it,i)=>irow(IND[k][i],it[0],esc(it[1]),P[it[0]])).join('')}</ul></section>`};
   const nf=EXC.filter(e=>c.x[e[1]]).length;
   const srcs=c.src.map(s=>SRC[s]),shown=st.allSrc?srcs:srcs.slice(0,3);
   const method=`<div class="method"><p style="margin:0">Indicator points: Good 92, Watch 58, Concern 20. Pillar = average of its four indicators. Overall = average of the three pillars.</p><div class="scroll"><table><thead><tr><th>Pillar</th><th class="n">Good</th><th class="n">Watch</th><th class="n">Concern</th><th class="n">Score</th></tr></thead><tbody>${['E','S','G'].map(k=>{const n=s=>c[k].filter(i=>i[0]===s).length;return `<tr><td>${PN[k]}</td><td class="n">${n('g')}</td><td class="n">${n('w')}</td><td class="n">${n('c')}</td><td class="n">${c.sc[k]}</td></tr>`}).join('')}<tr><td><b>Overall</b></td><td></td><td></td><td></td><td class="n"><b>${c.o} (${c.gr})</b></td></tr></tbody></table></div></div>`;
   const others=SAMPLES.filter(x=>x!==c).map(x=>`<a href="#sample-${x.t.toLowerCase()}">${esc(x.n)}</a>`).join('');
   return `<article class="card">
-<div class="ch">${logo(c.t,c.n,1)}<div><h2>${esc(c.n)}</h2><span class="tk">${c.t}</span><span class="secl">${esc(c.sec)}</span></div><button class="x" id="close" aria-label="Close report">×</button></div>
+<div class="ch"><div><h2>${esc(c.n)}</h2><span class="tk">${c.t}</span><span class="secl">${esc(c.sec)}</span></div><button class="x" id="close" aria-label="Close report">×</button></div>
 <p class="sampleb">Fictional sample: this company and its findings are made up to show what a finished report will look like.</p>
 <div class="verdict"><span class="gbig ${tone(c.o)}">${c.gr}</span><div><b>${c.o}/100 · ${WORD[c.gr]}</b><p>${esc(c.sum)}</p></div></div>
+<p class="calc ov">${overallTxt(c)}</p>
 ${['E','S','G'].map(pil).join('')}
-<section class="pil"><div class="ph"><h3>Industry exclusions</h3><span class="pill ${nf?'c':'g'}">${nf?nf+' flagged':'None flagged'}</span></div><ul class="ind" style="margin-top:12px">${EXC.map(([k,x,l])=>`<li><span class="chip ${c.x[x]?'c':'g'}"><i></i>${l}</span><p>${c.x[x]?esc(c.x[x])+(st.avoid.has(k)?' <strong style="color:var(--c)">You avoid this.</strong>':''):'No revenue found from '+l.toLowerCase()+'.'}</p></li>`).join('')}</ul></section>
+<section class="pil"><div class="ph"><h3>Industry exclusions</h3><span class="num sm">${nf?nf+' flagged':'None flagged'}</span></div><ul class="ind">${EXC.map(([k,x,l])=>irow(l,c.x[x]?'c':'k',c.x[x]?esc(c.x[x])+(st.avoid.has(k)?' <strong class="you">You avoid this.</strong>':''):'No revenue found from '+l.toLowerCase()+'.','',c.x[x]?'Flagged':'None')).join('')}</ul></section>
 <p class="h4">Sources</p><div class="srcs">${shown.map(([d,u])=>`<a href="${u}" target="_blank" rel="noopener">${d}</a>`).join('')}${srcs.length>3?`<button class="more" id="more">${st.allSrc?'Show fewer':'Show all '+srcs.length}</button>`:''}</div>
 <p class="h4">ETF holdings · ${c.etf.length}</p><div class="etfs">${c.etf.map(e=>`<span>${e}</span>`).join('')}</div>
 <div class="meta"><div>Type<b>Stock</b></div><div>Sector<b>${esc(c.sec.split(' · ')[0])}</b></div><div>Market cap<b>${c.cap}</b></div><div>Price<b>${c.px}</b></div></div>
 <p class="stamp">Assessed ${c.as} · Sample data</p>
-<button class="full" id="full" aria-expanded="${st.full}">${st.full?'Hide score breakdown ↑':'View full report →'}</button>
+<button class="full" id="full" aria-expanded="${st.full}">${st.full?'Hide score table ↑':'Score table →'}</button>
 ${st.full?method:''}
 <p class="h4">More sample reports</p><div class="srcs">${others}</div>
 </article>`;
