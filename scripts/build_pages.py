@@ -165,7 +165,7 @@ def page(s, rep):
              f"<title>{E(title)}</title><meta name=\"description\" content=\"{E(desc[:300])}\"><link rel=\"canonical\" href=\"{url}\">",
              f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc[:300])}"><meta property="og:url" content="{url}"><meta property="og:site_name" content="Ethical Stock Check">',
              '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">',
-             '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#0f6e3e">',
+             '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#0f6e3e">',
              '<link rel="stylesheet" href="/assets/stock.css"></head><body>',
              f'<header class="top"><a href="/">{LEAF}Ethical Stock Check</a></header><main>',
              f"<h1>Is {E(name)} an ethical stock?</h1>",
@@ -200,12 +200,54 @@ def page(s, rep):
     if rep and rep["src"]:
         parts.append("<section><h2>Sources</h2><ul>" + "".join(f'<li><span class="chip n">Source</span><p><a href="{E(u)}" rel="nofollow noopener">{E(d)}</a></p></li>' for d, u in rep["src"]) + "</ul></section>")
     parts.append(f'<a class="btn" href="/#{slug(t)}">Open {E(t)} in the screener →</a>')
-    parts.append(f'<p class="small" style="margin-top:28px">Updated {E(rep["as"] if rep else meta.get("date", ""))}. Ethical Stock Check is for information only and is not investment advice.</p></main></body></html>')
+    parts.append(f'<p class="small" style="margin-top:28px">Updated {E(rep["as"] if rep else meta.get("date", ""))}. Ethical Stock Check is for information only and is not investment advice. <a href="/methodology/">How we rate stocks</a>.</p></main></body></html>')
     return "".join(parts)
+
+METHOD = """
+<h1>Methodology &amp; About</h1>
+<p class="sub">How Ethical Stock Check rates every US stock, where the data comes from, and what it can and can't tell you.</p>
+<section><h2>About this project</h2>
+<p>Ethical Stock Check is an independent, free tool for people who want their investments to match their values. It covers every common stock and ADR listed on the Nasdaq, NYSE and NYSE American, the same stocks you can buy on apps like SoFi and Robinhood.</p>
+<p>No company pays to be listed, rated or left out, and the ratings are never for sale. Every rating links to its sources so you can check them yourself.</p></section>
+<section><h2>Two kinds of ratings</h2>
+<p><b>Researched reports</b> (solid grade badges) are written by reading company filings, sustainability reports, government records and news. Each pillar (Environmental, Social, Governance) has four indicators, plus right to repair under Social where it applies. Each indicator is rated Good (92 points), Watch (58) or Concern (20). The pillar score is the average of its indicators, and the overall score is the average of the three pillars. Indicators we haven't checked yet are left out, and a report covering fewer than 10 indicators is labeled preliminary.</p>
+<p><b>Automatic scores</b> (outlined grade badges) cover every other stock and update every night from public government records. A check with no red flag scores 70, a Watch 50 and a Concern 20. Industry risk counts for half of the Environmental and Social pillars, the way major ESG raters weigh exposure: high-impact industries such as oil, chemicals, mining, airlines and heavy manufacturing, and high-labor-risk industries such as construction, meatpacking, warehousing and retail, start lower. Where we've added research notes, they count too (Good 92, Watch 50, Concern 20). Because records can show problems more easily than they can prove good practices, an automatic score tops out at B until a full report is written.</p>
+<p>Grades: A is 80 and up, B 68 to 79, C 55 to 67, D 40 to 54, F below 40.</p></section>
+<section><h2>What the automatic checks look at</h2><ul>
+<li><span class="chip n">Environmental</span><p>Direct greenhouse gas emissions reported to the EPA by each company's US facilities (Greenhouse Gas Reporting Program), compared with revenue from SEC filings, plus the environmental impact of its industry.</p></li>
+<li><span class="chip n">Social</span><p>OSHA workplace safety violations and penalties, and Labor Department wage-and-hour cases since 2021, plus the labor risk of its industry. Right to repair findings come from U.S. PIRG's Failing the Fix report and FTC cases.</p></li>
+<li><span class="chip n">Governance</span><p>From SEC filings: restated financial results, late annual or quarterly reports, repeated auditor changes and stock-exchange notices about breaking listing rules.</p></li>
+<li><span class="chip n">Where it operates</span><p>Countries named in the subsidiary list (Exhibit 21) of the company's latest annual report. Companies only have to list their main subsidiaries.</p></li>
+</ul></section>
+<section><h2>Industry exclusions</h2>
+<p>You can choose to avoid tobacco, alcohol, gambling, weapons and firearms, fossil fuels, mining and conflict-zone ties. These come from each company's industry classification (SEC and exchange codes), a list of well-known companies in each business, and our research. They don't change the score; they only mark stocks you said you want to avoid.</p>
+<p><b>Conflict-zone ties</b> come only from official lists: the UN Human Rights Office database of businesses involved in activities in Israeli settlements, and the US Department of Homeland Security's Uyghur Forced Labor Prevention Act Entity List. We report what these lists say and link to them, so you can decide for yourself.</p></section>
+<section><h2>Limits to know about</h2><ul>
+<li><span class="chip w">Name matching</span><p>EPA and Labor Department records are matched to companies by name, so records filed under a subsidiary's different name can be missed.</p></li>
+<li><span class="chip w">US records only</span><p>Government records cover US operations. Overseas factories and supply chains mostly aren't in them, which is why researched reports also use company disclosures and news.</p></li>
+<li><span class="chip w">Timing</span><p>EPA emissions data is published with about a one-year delay. Researched reports show the date they were last updated.</p></li>
+</ul></section>
+<section><h2>Data sources</h2>
+<p>Stock lists and prices: daily Nasdaq, NYSE and NYSE American listings. <a href="https://www.sec.gov/edgar/search/" rel="noopener">SEC EDGAR</a> filings. <a href="https://ghgdata.epa.gov/ghgp/" rel="noopener">EPA Greenhouse Gas Reporting Program</a>. <a href="https://enforcedata.dol.gov/" rel="noopener">Department of Labor</a> OSHA and Wage and Hour enforcement data. <a href="https://www.ohchr.org/en/hr-bodies/hrc/regular-sessions/session31/database-hrc3136" rel="noopener">UN Human Rights Office database</a>. <a href="https://www.dhs.gov/uflpa-entity-list" rel="noopener">DHS UFLPA Entity List</a>. <a href="https://pirg.org/edfund/resources/failing-the-fix-2026/" rel="noopener">U.S. PIRG Failing the Fix</a>.</p></section>
+<section><h2>Not investment advice</h2>
+<p>Ethical Stock Check is for information only. It is not investment, financial, legal or tax advice, and it doesn't recommend buying or selling any security. Ratings reflect public information that may be incomplete or out of date. Do your own research or talk to a licensed financial advisor before investing.</p></section>
+<a class="btn" href="/">Search a stock →</a>
+"""
+mtitle = "Methodology & About | Ethical Stock Check"
+mdesc = "How Ethical Stock Check rates every US stock on environmental, social and governance practices and industry exclusions, where the data comes from, and its limits."
+mdir = os.path.join(site, "methodology")
+os.makedirs(mdir, exist_ok=True)
+open(os.path.join(mdir, "index.html"), "w").write(
+    '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    f'<title>{E(mtitle)}</title><meta name="description" content="{E(mdesc)}"><link rel="canonical" href="{base}/methodology/">'
+    f'<meta property="og:title" content="{E(mtitle)}"><meta property="og:description" content="{E(mdesc)}"><meta property="og:url" content="{base}/methodology/"><meta property="og:site_name" content="Ethical Stock Check">'
+    '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">'
+    '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#0f6e3e">'
+    f'<link rel="stylesheet" href="/assets/stock.css"></head><body><header class="top"><a href="/">{LEAF}Ethical Stock Check</a></header><main>{METHOD}</main></body></html>')
 
 os.makedirs(os.path.join(site, "assets"), exist_ok=True)
 open(os.path.join(site, "assets", "stock.css"), "w").write(CSS)
-urls = [base + "/"]
+urls = [base + "/", base + "/methodology/"]
 for s in stocks:
     t = s[0]
     rep = full_report(t) or auto_report(t)
