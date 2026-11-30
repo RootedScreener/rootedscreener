@@ -253,6 +253,16 @@ a.full{display:grid;place-items:center;text-decoration:none}
 .av:hover{background:rgba(255,255,255,.08)}
 .av[aria-pressed=true]{background:var(--lime);color:#0b4f2c;border-color:var(--lime);font-weight:600}
 .av[aria-pressed=true]::before{content:"✓";display:grid;place-items:center;font:800 11px/1 Inter,sans-serif;color:var(--lime);background:#0f6e3e;border-color:#0f6e3e}
+
+/* ---- shaded rows: between boxes and bare text ---- */
+#list{border-top:0;display:grid;gap:5px}
+.row{background:light-dark(#f2f6f4,#131e1a);border:1px solid light-dark(#e4ece8,#1c2a25);border-radius:7px;padding:12px 12px 12px 10px}
+.row:hover{background:light-dark(#e8f0ec,#192722);border-color:light-dark(#d3e0da,#26372f)}
+.row.on{background:light-dark(#e1eee7,#1a2e25);border-color:var(--g);box-shadow:inset 3px 0 0 var(--g)}
+.ind{display:grid;gap:4px;padding-top:6px}
+.ind li{border-bottom:0;border-radius:5px;padding:10px 12px;background:light-dark(#f5f8f7,#121c19)}
+.ind li:nth-child(even){background:light-dark(#edf3f0,#16221e)}
+.ind li:last-child{border-bottom:0}
 </style>
 </head>
 <body>
