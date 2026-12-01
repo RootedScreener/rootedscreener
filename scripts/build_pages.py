@@ -39,7 +39,15 @@ EXT = {"E": {"c": "Its industry is among the highest-impact for emissions and po
 NOTE_PILLAR = {"Carbon footprint": "E", "Clean energy": "E", "Fossil fuel financing": "E", "Human & consumer rights": "S", "Consumer rights": "S",
                "Community impact": "S", "Employee treatment": "S", "Labor standards": "S", "Right to repair": "S", "Board accountability": "G", "Executive pay": "G",
                "Regulatory record": "G", "Transparency": "G", "Anti-corruption": "G"}
+WORD = {"A": "Strong match", "B": "Good match", "C": "Mixed record", "D": "Weak record", "F": "Poor record"}
 LABEL = {"g": "Good", "k": "No red flag", "w": "Watch", "c": "Concern", "n": "Not checked"}
+
+def jr(x):
+    return int(x + 0.5) if x >= 0 else -int(-x + 0.5)
+def sum_txt(v, res):
+    return f"({' + '.join(map(str, v))}) ÷ {len(v)} = {res}" if len(v) > 1 else f"{res}"
+XW = {"E": {"k": "Low", "w": "Elevated", "c": "Very high"}, "S": {"k": "Typical", "w": "Elevated", "c": "Very high"}}
+SWORD = {"g": "Good", "k": "Clear", "w": "Watch", "c": "Concern", "n": "Not checked"}
 
 def grade(o):
     return "A" if o >= 80 else "B" if o >= 68 else "C" if o >= 55 else "D" if o >= 40 else "F"
@@ -54,14 +62,16 @@ def full_report(t):
     r = reports.get(t) or reports.get(ALIAS.get(t, ""))
     if not r:
         return None
-    sc = {}
+    sc, calc = {}, {}
     for k in "ESG":
         v = [FULL[i[0]] for i in r[k] if i[0] != "n"]
-        sc[k] = round(sum(v) / len(v)) if v else None
+        sc[k] = jr(sum(v) / len(v)) if v else None
+        nn = len(r[k]) - len(v)
+        calc[k] = (sum_txt(v, sc[k]) if v else "") + (f" · {nn} not checked, left out" if nn else "")
     ps = [v for v in sc.values() if v is not None]
-    o = round(sum(ps) / len(ps))
-    rows = {k: [(i[0], IND[k][n], i[1] if i[0] != "n" else "Not yet checked.") for n, i in enumerate(r[k])] for k in "ESG"}
-    return {"o": o, "gr": grade(o), "sc": sc, "rows": rows, "sum": r.get("sum", ""), "news": r.get("news"),
+    o = jr(sum(ps) / len(ps))
+    rows = {k: [(i[0], IND[k][n], i[1] if i[0] != "n" else "Not yet checked.", FULL.get(i[0]), None, None) for n, i in enumerate(r[k])] for k in "ESG"}
+    return {"o": o, "gr": grade(o), "sc": sc, "calc": calc, "rows": rows, "pts_note": "Each indicator is Good (92 points), Watch (58) or Concern (20).", "sum": r.get("sum", ""), "news": r.get("news"),
             "src": r.get("src", []), "kind": "Researched report", "as": r.get("as", "")}
 
 def auto_report(t):
@@ -104,30 +114,38 @@ def auto_report(t):
     else:
         srows = [("n", "Labor & safety", "Coming soon: OSHA workplace safety and labor case records.")]
     rx = a.get("r") or ["k", "k"]
-    rows = {"E": [(ec, "Direct emissions", et), (rx[0], "Industry impact", EXT["E"].get(rx[0], EXT["E"]["k"]))],
-            "S": srows + [(rx[1], "Industry labor risk", EXT["S"].get(rx[1], EXT["S"]["k"]))],
-            "G": [(s, names[i], txt) for i, (s, txt) in enumerate(g)]}
-    extra = {"E": [], "S": [], "G": []}
+    checks = {"E": [(ec, "Direct emissions", et)], "S": srows, "G": [(s, names[i], txt) for i, (s, txt) in enumerate(g)]}
+    expo = {"E": rx[0], "S": rx[1]}
     nt = notes_of(t)
     NP = {"g": 92, "w": 50, "c": 20}
+    nrows = {"E": [], "S": [], "G": []}
+    other = []
     if nt:
         for n in nt["notes"]:
             k = NOTE_PILLAR.get(n[1])
             if k and n[0] in NP:
-                extra[k].append(NP[n[0]])
-    sc = {}
+                nrows[k].append((n[0], n[1], n[2], NP[n[0]], None, "Research note"))
+            else:
+                other.append(n)
+    rows, sc, calc = {}, {}, {}
     for k in "ESG":
-        body = rows[k] if k == "G" else rows[k][:-1]
-        v = [AUTOP[s] for s, _, _ in body if s != "n"] + extra[k]
-        b = round(sum(v) / len(v)) if v else None
+        cr = [(st, lab, txt, AUTOP.get(st), None, None) for st, lab, txt in checks[k]]
+        v = [AUTOP[st] for st, _, _ in checks[k] if st != "n"] + [x[3] for x in nrows[k]]
+        b = jr(sum(v) / len(v)) if v else None
         if k == "G":
-            sc[k] = round(b) if b is not None else None
+            sc[k] = b
+            calc[k] = sum_txt(v, b)
+            rows[k] = cr + nrows[k]
         else:
-            ex = EXPP[rows[k][-1][0]]
-            sc[k] = round(ex if b is None else (b + ex) / 2)
+            ex = EXPP[expo[k]]
+            sc[k] = ex if b is None else jr((b + ex) / 2)
+            calc[k] = f"Checks: {sum_txt(v, b)}. Then averaged with industry risk: ({b} + {ex}) ÷ 2 = {sc[k]}" if v else f"No records to check, so the score is the industry risk: {ex}"
+            lab = "Industry impact" if k == "E" else "Industry labor risk"
+            rows[k] = cr + [(expo[k], lab, EXT[k].get(expo[k], EXT[k]["k"]), ex, XW[k][expo[k]], "Industry risk")] + nrows[k]
     ps = [v for v in sc.values() if v is not None]
-    o = round(sum(ps) / len(ps))
-    return {"o": o, "gr": grade(o), "sc": sc, "rows": rows, "sum": "", "news": None, "src": [], "kind": "Automatic score",
+    o = jr(sum(ps) / len(ps))
+    return {"o": o, "gr": grade(o), "sc": sc, "calc": calc, "rows": rows, "other": other, "sum": "",
+            "pts_note": "Points for each check are on the right: Clear 70, Watch 50, Concern 20. Industry risk counts for half of the Environmental and Social scores.", "news": None, "src": [], "kind": "Automatic score",
             "as": meta.get("date", ""), "cik": a.get("c"), "x": a.get("x", "")}
 
 LEAF = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.2C12.6 15 13.2 18.4 15.6 21.6" stroke="#cdeebf" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="#eafbe0"><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(120 12 11.2)"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(240 12 11.2)"/></g></svg>'
@@ -146,9 +164,51 @@ ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}li{display:gri
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px;justify-self:start}
 .chip.g,.chip.k{background:var(--gb);color:var(--g)}.chip.w{background:var(--wb);color:var(--w)}.chip.c{background:var(--cb);color:var(--c)}.chip.n{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
 li p{margin:0;font-size:15px;color:var(--mute)}.btn{display:inline-block;margin-top:20px;background:var(--band);color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;text-decoration:none}
-.small{font-size:14px;color:var(--mute)}@media(max-width:600px){li{grid-template-columns:minmax(0,1fr)}}"""
+.small{font-size:14px;color:var(--mute)}@media(max-width:600px){li{grid-template-columns:minmax(0,1fr)}}
+.gb{border-radius:6px;width:60px;height:60px;font-size:30px}
+.v b{font-size:17px}
+.ov{margin:14px 0 0;padding:10px 12px;background:var(--panel);border-left:3px solid var(--g);font-size:14px;color:light-dark(#2c3d37,#c3d4ce);line-height:1.5}
+.ov b{color:var(--ink)}
+section{background:none;border:0;border-radius:0;padding:0;margin-top:26px}
+.ph{display:flex;align-items:baseline;gap:10px;background:light-dark(#e8f1ed,#18261f);border-top:2px solid var(--g);padding:10px 12px}
+.ph h2{font-size:18px}
+.num{margin-left:auto;font:700 22px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.num small{font:500 13px Inter,sans-serif;color:var(--mute);margin-left:2px}
+.num.sm{font:600 14px Inter,sans-serif;color:var(--mute)}
+.calc{margin:6px 0 2px;padding:0 12px;font-size:13.5px;color:light-dark(#3f524b,#a9bdb5);font-variant-numeric:tabular-nums}
+section>ul{gap:4px;margin-top:6px}
+section>ul>li{grid-template-columns:170px minmax(0,1fr) 38px;gap:14px;padding:10px 12px;border-radius:5px;background:light-dark(#f5f8f7,#121c19);border-left:3px solid transparent}
+section>ul>li:nth-child(even){background:light-dark(#edf3f0,#16221e)}
+li.rw{border-left-color:var(--w)}li.rc{border-left-color:var(--c)}
+.il b{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.il small{display:block;font-size:12px;color:var(--mute)}
+.sw{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.sw.g,.pt.g{color:var(--g)}.sw.w,.pt.w{color:var(--w)}.sw.c,.pt.c{color:var(--c)}.sw.n,.pt.n{color:var(--mute)}
+li p{color:light-dark(#33443e,#b4c6c0);font-size:14px}
+.pt{text-align:right;font:600 15px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.links{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 12px;font-size:14px}
+.links a{text-underline-offset:3px}
+section>p:not([class]){padding:0 12px;margin:8px 0 0}
+.gsq{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:4px;font:700 15px "Inter Tight",sans-serif;color:light-dark(#fff,#08130f);background:var(--line);flex:none}
+.gsq.g{background:var(--g)}.gsq.w{background:var(--w)}.gsq.c{background:var(--c)}
+.gsq.au{background:none;border:1.5px solid currentColor}.gsq.au.g{color:var(--g)}.gsq.au.w{color:var(--w)}.gsq.au.c{color:var(--c)}
+ul.peers{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+ul.peers li{display:block;padding:0;grid-template-columns:none}
+ul.peers a{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;padding:10px 12px;text-decoration:none;color:var(--ink)}
+ul.peers a .gsq{grid-row:span 2;align-self:center}
+ul.peers b{font-size:14px;font-weight:600;line-height:1.3}ul.peers small{color:var(--mute);font-size:12.5px}
+ul.peers a:hover b{text-decoration:underline}
+.btn{border-radius:6px}
+@media(max-width:600px){section>ul>li{grid-template-columns:minmax(0,1fr) 34px;grid-template-areas:"l p" "t t"}.il{grid-area:l}.pt{grid-area:p}section>ul>li>p{grid-area:t}}"""
 
-def page(s, rep):
+def row(st, lab, txt, pts=None, word=None, sub=None, raw=False):
+    cls = {"g": "g", "k": "g", "w": "w", "c": "c"}.get(st, "n")
+    return (f'<li class="r{cls}"><div class="il"><b>{E(lab)}</b><span class="sw {cls}">{E(word or SWORD.get(st, ""))}</span>'
+            + (f"<small>{E(sub)}</small>" if sub else "") + f'</div><p>{txt if raw else E(txt)}</p><span class="pt {cls}">{"" if pts is None else pts}</span></li>')
+
+def sq(rep):
+    return f'<span class="gsq {tone(rep["o"])}{" au" if rep["kind"] == "Automatic score" else ""}">{rep["gr"]}</span>'
+
+def page(s, rep, peers=()):
     t, name, sector, industry, price, cap = s[0], s[1], s[2], s[3], s[4], s[5]
     url = f"{base}/stock/{slug(t)}/"
     nt = notes_of(t)
@@ -172,33 +232,42 @@ def page(s, rep):
              f'<p class="sub">{E(t)} · {E(industry or sector or "Stock")}' + (f" · ${price:,.2f}" if price is not None else "") + "</p>"]
     if rep:
         au = rep["kind"] == "Automatic score"
-        parts.append(f'<div class="v"><span class="gb {tone(rep["o"])}{" au" if au else ""}">{rep["gr"]}</span><div><b>{rep["o"]}/100 · {rep["kind"]}</b><br><span class="small">'
+        parts.append(f'<div class="v"><span class="gb {tone(rep["o"])}{" au" if au else ""}">{rep["gr"]}</span><div><b>{rep["o"]}/100 · {WORD[rep["gr"]]} · {rep["kind"]}</b><br><span class="small">'
                      + (E(rep["sum"]) if rep["sum"] else "Built from EPA and SEC records. It catches red flags but can't prove good practices, so the top automatic grade is B. Any research notes below are counted in the score.") + "</span></div></div>")
         if rep.get("news"):
             parts.append(f'<p class="note">{E(rep["news"])}</p>')
-        if nt and rep["kind"] == "Automatic score":
-            parts.append("<section><h2>Research notes</h2><ul>" + "".join(f'<li><span class="chip {E(st)}">{E(lab)}</span><p>{E(txt)}</p></li>' for st, lab, txt in nt["notes"]) + "</ul>"
-                         + ("<p class=\"small\" style=\"margin-top:10px\">Sources: " + " · ".join(f'<a href="{E(u)}" rel="nofollow noopener">{E(dn)}</a>' for dn, u in nt.get("src", [])) + "</p>" if nt.get("src") else "") + "</section>")
+        ks = [k for k in "ESG" if rep["sc"][k] is not None]
+        parts.append(f'<p class="ov">Overall: ({" + ".join(PN[k] + " " + str(rep["sc"][k]) for k in ks)}) ÷ {len(ks)} = <b>{rep["o"]}</b>, which is a {rep["gr"]}. '
+                     f'Grade scale: A 80+, B 68+, C 55+, D 40+, F below 40. {E(rep["pts_note"])}</p>')
         for k in "ESG":
             v = rep["sc"][k]
-            head = f"<h2>{PN[k]}" + (f" · {v}/100" if v is not None else " · not checked yet") + "</h2>"
-            items = "".join(f'<li><span class="chip {st}">{E(lab)}</span><p>{E(txt)}</p></li>' for st, lab, txt in rep["rows"][k])
-            parts.append(f"<section>{head}<ul>{items}</ul></section>")
+            items = "".join(row(*x) for x in rep["rows"][k])
+            parts.append(f'<section><div class="ph"><h2>{PN[k]}</h2><span class="num">{v if v is not None else "—"}<small>/100</small></span></div>'
+                         f'<p class="calc">{E(rep["calc"][k])}</p><ul>{items}</ul></section>')
+        if rep.get("other"):
+            parts.append("<section><div class=\"ph\"><h2>Other research notes</h2></div><ul>" + "".join(row(st, lab, txt) for st, lab, txt in rep["other"]) + "</ul></section>")
     if tie:
-        parts.append("<section><h2>Conflict-zone ties</h2><ul>" + "".join(f'<li><span class="chip c">{E(TSRC.get(l, [l])[0])}</span><p>{E(txt)}</p></li>' for l, txt in tie) + "</ul>"
+        parts.append("<section><div class=\"ph\"><h2>Conflict-zone ties</h2></div><p class=\"calc\">From official lists. This doesn't change the score.</p><ul>" + "".join(row("c", TSRC.get(l, [l])[0], txt, word="Listed") for l, txt in tie) + "</ul>"
                      + "<p class=\"small\" style=\"margin-top:10px\">Sources: " + " · ".join(f'<a href="{E(TSRC[l][1])}" rel="nofollow noopener">{E(TSRC[l][2])}</a>' for l in dict.fromkeys(l for l, _ in tie) if l in TSRC) + "</p></section>")
     cn = (auto.get(t) or {}).get("n")
     if isinstance(cn, list) and cn and cn[0]:
-        parts.append(f"<section><h2>Where {E(name)} operates</h2><p class=\"small\">Countries named in the subsidiary list (Exhibit 21) of its {E(str(cn[2])[:4])} {E(cn[1])}. Companies only have to list their main subsidiaries, so this can be incomplete.</p><p>"
+        parts.append(f"<section><div class=\"ph\"><h2>Where it operates</h2><span class=\"num sm\">{len(cn[0])} {'country' if len(cn[0]) == 1 else 'countries'}</span></div><p class=\"calc\">Countries named in the subsidiary list (Exhibit 21) of its {E(str(cn[2])[:4])} {E(cn[1])}. Companies only have to list their main subsidiaries, so this can be incomplete.</p><p>"
                      + E(", ".join(cn[0])) + "</p></section>")
     def exc_txt(k):
         if k not in flags:
             return "Not on the official lists we check." if k == "z" else "No match in our industry screen."
         return "On an official list. See Conflict-zone ties above." if k == "z" else "Flagged by its industry classification."
-    parts.append("<section><h2>Industry exclusions</h2><ul>" + "".join(
-        f'<li><span class="chip {"c" if k in flags else "n"}">{n}</span><p>{E(exc_txt(k))}</p></li>' for k, n in EXC) + "</ul></section>")
-    if rep and rep["src"]:
-        parts.append("<section><h2>Sources</h2><ul>" + "".join(f'<li><span class="chip n">Source</span><p><a href="{E(u)}" rel="nofollow noopener">{E(d)}</a></p></li>' for d, u in rep["src"]) + "</ul></section>")
+    parts.append("<section><div class=\"ph\"><h2>Industry exclusions</h2></div><p class=\"calc\">These don't change the score. They mark stocks people choose to avoid.</p><ul>" + "".join(
+        row("c" if k in flags else "k", n, exc_txt(k), word="Flagged" if k in flags else "None") for k, n in EXC) + "</ul></section>")
+    srcs = list(rep["src"]) if rep else []
+    if nt and nt.get("src"):
+        srcs += [tuple(x) for x in nt["src"]]
+    if srcs:
+        parts.append("<section><div class=\"ph\"><h2>Sources</h2></div><p class=\"links\">" + "".join(f'<a href="{E(u)}" rel="nofollow noopener">{E(d)}</a>' for d, u in srcs) + "</p></section>")
+    if peers:
+        parts.append(f"<section><div class=\"ph\"><h2>Similar companies</h2></div><p class=\"calc\">Other {E(industry or sector or 'companies')} stocks, highest score first.</p><ul class=\"peers\">"
+                     + "".join(f'<li><a href="/stock/{slug(ps[0])}/">{sq(pr) if pr else "<span class=gsq>–</span>"}<b>{E(ps[1])}</b><small>{E(ps[0])}{" · " + str(pr["o"]) + "/100" if pr else ""}</small></a></li>' for ps, pr in peers)
+                     + "</ul></section>")
     parts.append(f'<a class="btn" href="/#{slug(t)}">Open {E(t)} in the screener →</a>')
     parts.append(f'<p class="small" style="margin-top:28px">Updated {E(rep["as"] if rep else meta.get("date", ""))}. Ethical Stock Check is for information only and is not investment advice. <a href="/methodology/">How we rate stocks</a>.</p></main></body></html>')
     return "".join(parts)
@@ -248,12 +317,24 @@ open(os.path.join(mdir, "index.html"), "w").write(
 os.makedirs(os.path.join(site, "assets"), exist_ok=True)
 open(os.path.join(site, "assets", "stock.css"), "w").write(CSS)
 urls = [base + "/", base + "/methodology/"]
+REPS = {s[0]: (full_report(s[0]) or auto_report(s[0])) for s in stocks}
+by_ind, by_sec = {}, {}
+for s in stocks:
+    by_ind.setdefault(s[3] or "", []).append(s)
+    by_sec.setdefault(s[2] or "", []).append(s)
+def peers_of(s):
+    pool = [x for x in by_ind.get(s[3] or "", []) if x[0] != s[0]] if s[3] else []
+    if len(pool) < 4:
+        pool = [x for x in by_sec.get(s[2] or "", []) if x[0] != s[0]] if s[2] else pool
+    pool = sorted(pool, key=lambda x: -(x[5] or 0))[:30]
+    pool.sort(key=lambda x: (-(REPS[x[0]]["o"] if REPS.get(x[0]) else -1), -(x[5] or 0)))
+    return [(x, REPS.get(x[0])) for x in pool[:6]]
 for s in stocks:
     t = s[0]
-    rep = full_report(t) or auto_report(t)
+    rep = REPS[t]
     d = os.path.join(site, "stock", slug(t))
     os.makedirs(d, exist_ok=True)
-    open(os.path.join(d, "index.html"), "w").write(page(s, rep))
+    open(os.path.join(d, "index.html"), "w").write(page(s, rep, peers_of(s)))
     urls.append(f"{base}/stock/{slug(t)}/")
 today = datetime.date.today().isoformat()
 with open(os.path.join(site, "sitemap.xml"), "w") as f:
