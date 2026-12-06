@@ -67,10 +67,10 @@ def full_report(t):
         v = [FULL[i[0]] for i in r[k] if i[0] != "n"]
         sc[k] = jr(sum(v) / len(v)) if v else None
         nn = len(r[k]) - len(v)
-        calc[k] = (sum_txt(v, sc[k]) if v else "") + (f" · {nn} not checked, left out" if nn else "")
+        calc[k] = (sum_txt(v, sc[k]) if v else "") + ""
     ps = [v for v in sc.values() if v is not None]
     o = jr(sum(ps) / len(ps))
-    rows = {k: [(i[0], IND[k][n], i[1] if i[0] != "n" else "Not yet checked.", FULL.get(i[0]), None, None) for n, i in enumerate(r[k])] for k in "ESG"}
+    rows = {k: [(i[0], IND[k][n], i[1], FULL.get(i[0]), None, None) for n, i in enumerate(r[k]) if i[0] != "n"] for k in "ESG"}
     return {"o": o, "gr": grade(o), "sc": sc, "calc": calc, "rows": rows, "pts_note": "Each indicator is Good (92 points), Watch (50) or Concern (20).", "sum": r.get("sum", ""), "news": r.get("news"),
             "src": r.get("src", []), "kind": "Researched report", "as": r.get("as", "")}
 
@@ -129,7 +129,7 @@ def auto_report(t):
                 other.append(n)
     rows, sc, calc = {}, {}, {}
     for k in "ESG":
-        cr = [(st, lab, txt, AUTOP.get(st), None, None) for st, lab, txt in checks[k]]
+        cr = [(st, lab, txt, AUTOP.get(st), None, None) for st, lab, txt in checks[k] if st != "n"]
         v = [AUTOP[st] for st, _, _ in checks[k] if st != "n"] + [x[3] for x in nrows[k]]
         b = jr(sum(v) / len(v)) if v else None
         if k == "G":
@@ -198,6 +198,8 @@ ul.peers a .gsq{grid-row:span 2;align-self:center}
 ul.peers b{font-size:14px;font-weight:600;line-height:1.3}ul.peers small{color:var(--mute);font-size:12.5px}
 ul.peers a:hover b{text-decoration:underline}
 .btn{border-radius:6px}
+.nf{margin:8px 0 0;padding:0 12px;font-size:14px;color:light-dark(#33443e,#b4c6c0)}.nf .sw{display:inline;margin-right:6px}
+details.bd{margin-top:26px}details.bd p{font-size:14px;font-variant-numeric:tabular-nums}
 details.ms{margin-top:14px;border-top:2px solid var(--g);background:light-dark(#f5f8f7,#121c19)}
 details.ms>summary{cursor:pointer;list-style:none;display:flex;align-items:center;padding:12px 14px;background:light-dark(#e8f1ed,#18261f)}
 details.ms>summary::-webkit-details-marker{display:none}
@@ -250,13 +252,14 @@ def page(s, rep, peers=()):
         if rep.get("news"):
             parts.append(f'<p class="note">{E(rep["news"])}</p>')
         ks = [k for k in "ESG" if rep["sc"][k] is not None]
-        parts.append(f'<p class="ov">Overall: ({" + ".join(PN[k] + " " + str(rep["sc"][k]) for k in ks)}) ÷ {len(ks)} = <b>{rep["o"]}</b>, which is a {rep["gr"]}. '
-                     f'Grade scale: A 80+, B 68+, C 55+, D 40+, F below 40. {E(rep["pts_note"])}</p>')
+        bd = []
         for k in "ESG":
             v = rep["sc"][k]
             items = "".join(row(*x) for x in rep["rows"][k])
             parts.append(f'<section><div class="ph"><h2>{PN[k]}</h2><span class="num">{v if v is not None else "—"}<small>/100</small></span></div>'
-                         f'<p class="calc">{E(rep["calc"][k])}</p><ul>{items}</ul></section>')
+                         f'<ul>{items}</ul></section>')
+            if rep["calc"][k]:
+                bd.append(f'<p><b>{PN[k]}:</b> {E(rep["calc"][k])}</p>')
         if rep.get("other"):
             parts.append("<section><div class=\"ph\"><h2>Other research notes</h2></div><ul>" + "".join(row(st, lab, txt) for st, lab, txt in rep["other"]) + "</ul></section>")
     if tie:
@@ -270,8 +273,16 @@ def page(s, rep, peers=()):
         if k not in flags:
             return "Not on the official lists we check." if k == "z" else "No match in our industry screen."
         return "On an official list. See Conflict-zone ties above." if k == "z" else "Flagged by its industry classification."
-    parts.append("<section><div class=\"ph\"><h2>Industry exclusions</h2></div><p class=\"calc\">These don't change the score. They mark stocks people choose to avoid.</p><ul>" + "".join(
-        row("c" if k in flags else "k", n, exc_txt(k), word="Flagged" if k in flags else "None") for k, n in EXC) + "</ul></section>")
+    fl = [(k, n) for k, n in EXC if k in flags]
+    nf = [n for k, n in EXC if k not in flags]
+    parts.append("<section><div class=\"ph\"><h2>Industry exclusions</h2><span class=\"num sm\">" + (f"{len(fl)} flagged" if fl else "None flagged") + "</span></div>"
+                 + ("<ul>" + "".join(row("c", n, exc_txt(k), word="Flagged") for k, n in fl) + "</ul>" if fl else "")
+                 + (f'<p class="nf"><span class="sw g">Not flagged</span> {E(" · ".join(nf))}</p>' if nf else "") + "</section>")
+    if rep:
+        ks = [k for k in "ESG" if rep["sc"][k] is not None]
+        parts.append('<details class="ms bd"><summary><h2>Score breakdown</h2></summary>'
+                     f'<p>Overall: ({" + ".join(PN[k] + " " + str(rep["sc"][k]) for k in ks)}) ÷ {len(ks)} = <b>{rep["o"]}</b>, which is a {rep["gr"]}. Grade scale: A 80+, B 68+, C 55+, D 40+, F below 40. {E(rep["pts_note"])}</p>'
+                     + "".join(bd) + "</details>")
     srcs = list(rep["src"]) if rep else []
     if nt and nt.get("src"):
         srcs += [tuple(x) for x in nt["src"]]

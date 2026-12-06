@@ -293,6 +293,20 @@ a.full{display:grid;place-items:center;text-decoration:none}
 .pc b{display:block;font-size:14px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc small{color:var(--mute);font-size:12.5px}
 @media(max-width:700px){.pgrid{grid-template-columns:1fr 1fr}}
+
+/* ---- calmer card ---- */
+.ind li>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ind li.cl{cursor:pointer}
+.ind li.cl:not(.x)>p::after{content:""}
+.ind li.cl:not(.x) .il::after{content:"More ▾";display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.ind li.x>p{-webkit-line-clamp:unset;display:block}
+.ind li.x .il::after{content:"Less ▴";display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.ctry{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ctry.cl{cursor:pointer}.ctry.cl:not(.x){mask-image:linear-gradient(#000 55%,transparent)}
+.ctry.x{display:block!important;-webkit-line-clamp:unset;mask-image:none}
+.nf{margin:8px 0 0;padding:0 12px;font-size:14px;color:light-dark(#33443e,#b4c6c0)}.nf .sw{display:inline;margin-right:6px}
+.bdx{margin:10px 0 4px;padding:12px 14px;background:var(--panel);border-left:3px solid var(--g);font-size:13.5px;line-height:1.55;font-variant-numeric:tabular-nums}
+.bdx .calc{padding:0;margin:0 0 6px;color:light-dark(#2c3d37,#c3d4ce)}
 </style>
 </head>
 <body>
@@ -469,7 +483,7 @@ function excRows(flagOf,txt){
 }
 function renderReport(s,r){
   const h=hits(s);
-  const pil=k=>{const v=r.sc[k];if(v==null)return '';const pts=r[k].filter(i=>i[0]!=='n').map(i=>P[i[0]]),nn=r[k].length-pts.length;return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3><span class="num">${v}<small>/100</small></span></div><p class="calc">${sumTxt(pts,v)}${nn?` · ${nn} not checked, left out`:''}</p><ul class="ind">${r[k].map((it,i)=>irow(IND[k][i],it[0],it[0]==='n'?'Not yet checked.':esc(it[1]),it[0]==='n'?'':P[it[0]])).join('')}</ul></section>`};
+  const pil=k=>{const v=r.sc[k];if(v==null)return '';const pts=r[k].filter(i=>i[0]!=='n').map(i=>P[i[0]]),nn=r[k].length-pts.length;return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3><span class="num">${v}<small>/100</small></span></div><p class="calc m" data-k="${PN[k]}">${sumTxt(pts,v)}</p><ul class="ind">${r[k].map((it,i)=>irow(IND[k][i],it[0],it[0]==='n'?'Not yet checked.':esc(it[1]),it[0]==='n'?'':P[it[0]])).join('')}</ul></section>`};
   const ex=EXC.map(([k,,l])=>{const o=r.x[k];const auto=flagsOf(s).includes(k);const t=o?o[0]:auto?'c':'g';const txt=o?o[1]:k==='z'&&auto?'On an official list. See Conflict-zone ties above.':auto?`Flagged from its industry: ${s[3]}.`:k==='z'?'Not on the official lists we check.':`None found in our research.`;return irow(l,t==='g'?'k':t,esc(txt)+(t!=='g'&&st.avoid.has(k)?' <strong class="you">You avoid this.</strong>':''),'',t==='g'?'None':t==='w'?'Minor':'Flagged')}).join('');
   const nf=EXC.filter(([k])=>(r.x[k]&&r.x[k][0]==='c')||flagsOf(s).includes(k)).length,nm=EXC.filter(([k])=>r.x[k]&&r.x[k][0]==='w').length;
   const srcs=r.src,shown=st.allSrc?srcs:srcs.slice(0,4);
@@ -478,15 +492,15 @@ function renderReport(s,r){
 <div class="ch"><div><h2>${esc(s[1])}</h2><span class="tk">${esc(s[0])}</span><span class="secl">${esc(s[3]||s[2]||'')}</span></div><button class="x" id="close" aria-label="Close report">×</button></div>
 ${r.news?`<p class="sampleb">${esc(r.news)}</p>`:''}
 ${h.length?`<p class="warn">Conflicts with your filters: ${esc(h.join(', '))}</p>`:''}
-<div class="verdict"><span class="gbig ${tone(r.o)}">${r.gr}</span><div><b>${r.o}/100 · ${WORD[r.gr]} · Researched report${r.pre?' · Preliminary':''}</b><p>${esc(r.sum)}</p></div></div>
+<div class="verdict"><span class="gbig ${tone(r.o)}">${r.gr}</span><div><b>${r.o}/100 · ${WORD[r.gr]} · Researched report</b><p>${esc(r.sum)}</p></div></div>
 <p class="calc ov">${overallTxt(r)} Each indicator is Good (92 points), Watch (50) or Concern (20), shown on the right.</p>
 ${['E','S','G'].map(pil).join('')}
 ${extraSecs(s)}
 <section class="pil"><div class="ph"><h3>Industry exclusions</h3><span class="num sm">${nf?nf+' flagged':nm?nm+' minor':'None flagged'}</span></div><p class="calc">These don't change the score. They mark stocks you chose to avoid.</p><ul class="ind">${ex}</ul></section>
 <p class="h4">Sources · ${srcs.length}</p><div class="srcs">${shown.map(([d,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(d)}</a>`).join('')}${srcs.length>4?`<button class="more" id="more">${st.allSrc?'Show fewer':'Show all '+srcs.length}</button>`:''}</div>
 <div class="meta"><div>Type<b>Stock</b></div><div>Sector<b>${esc(s[2]||'—')}</b></div><div>Market cap<b>${money(s[5])}</b></div><div>Price<b>${s[4]!=null?'$'+s[4].toFixed(2):'—'}</b></div></div>
-<p class="stamp">Researched ${esc(r.as)} · ${r.cov} of ${r.E.length+r.S.length+r.G.length} indicators checked · Price from the ${PRICE_DATE} listing</p>
-<button class="full" id="full" aria-expanded="${st.full}">${st.full?'Hide score table ↑':'Score table →'}</button>
+<p class="stamp">Researched ${esc(r.as)} · Price from the ${PRICE_DATE} listing</p>
+<button class="full" id="full" aria-expanded="${st.full}">${st.full?'Hide score breakdown ↑':'Score breakdown ↓'}</button>
 ${st.full?method:''}
 </article>`;
 }
@@ -498,7 +512,7 @@ function renderAuto(s,a){
     const rows=a[k].map((it,i)=>isX(i)?irow(LBL[k][i],it[0]==='k'?'k':it[0],esc(it[1]),EXP[it[0]],XW[k][it[0]],'Industry risk'):k==='S'&&it[0]==='n'?irow('Labor & safety','n','No Labor Department records to check yet.',''):irow(LBL[k][i],it[0],esc(it[1]),it[0]==='n'?'':AP[it[0]])).join('')
       +a.nrow[k].map(([n,pt])=>irow(esc(n[1]),n[0],esc(n[2]),pt,null,'Research note')).join('');
     let c='';if(cl){const has=cl.v.length;c=k==='G'?sumTxt(cl.v,cl.b):has?`Checks: ${sumTxt(cl.v,cl.b)}. Then averaged with industry risk: (${cl.b} + ${cl.ex}) ÷ 2 = ${v}`:`No records to check, so the score is the industry risk: ${cl.ex}`}
-    return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3><span class="num">${v!=null?v+'<small>/100</small>':'—'}</span></div><p class="calc">${c}</p><ul class="ind">${rows}</ul></section>`};
+    return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3><span class="num">${v!=null?v+'<small>/100</small>':'—'}</span></div><p class="calc m" data-k="${PN[k]}">${c}</p><ul class="ind">${rows}</ul></section>`};
   const nt=notesOf(s[0]);
   const why=k=>k==='z'?'On an official list. See Conflict-zone ties above.':nt&&typeof nt.x==='string'&&nt.x.includes(k)?'Flagged by our research; see the research notes above.':(a.x||'').includes(k)?`SEC industry code ${a.sic}.`:s[7]==='k'?`Its main business is ${name(k).toLowerCase()}.`:`Flagged from its industry: ${s[3]}.`;
   const nf=fl.length;
@@ -517,7 +531,7 @@ ${extraSecs(s)}
 <p class="h4">Sources</p><div class="srcs"><a href="${sec}" target="_blank" rel="noopener">SEC filings</a><a href="https://ghgdata.epa.gov/ghgp/main.do" target="_blank" rel="noopener">EPA emissions (FLIGHT)</a>${nt&&Array.isArray(nt.src)?nt.src.map(([d,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(d)}</a>`).join(''):''}</div>
 <div class="meta"><div>Type<b>Stock</b></div><div>Sector<b>${esc(s[2]||'—')}</b></div><div>Market cap<b>${money(s[5])}</b></div><div>Price<b>${s[4]!=null?'$'+s[4].toFixed(2):'—'}</b></div></div>
 <p class="stamp">Checked automatically ${AUTO_DATE} · EPA data for ${EPA_YEAR} · SEC filings since 2021 · Price from the ${PRICE_DATE} listing</p>
-<button class="full" id="full" aria-expanded="${st.full}">${st.full?'Hide data details ↑':'Where this data comes from →'}</button>
+<button class="full" id="full" aria-expanded="${st.full}">${st.full?'Hide score breakdown ↑':'Score breakdown & data sources ↓'}</button>
 ${st.full?`<div class="method"><p style="margin:0">Direct emissions come from the EPA Greenhouse Gas Reporting Program, matched to the company by name; governance checks read the company's SEC filing history (8-K items 4.01, 4.02 and 3.01, and late-filing notices); safety and wage checks use Labor Department (OSHA and Wage and Hour Division) cases since 2021, matched to the company by name, so cases filed under a subsidiary's name may be missed.${a.e[3]?` Matched EPA parent company: ${esc(a.e[3])}.`:''}</p></div>`:''}
 </article>`;
 }
@@ -543,7 +557,7 @@ ${extraSecs(s)}
 </article>`;
 }
 function renderSample(c){
-  const pil=k=>{const v=c.sc[k];return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3><span class="num">${v}<small>/100</small></span></div><p class="calc">${sumTxt(c[k].map(i=>P[i[0]]),v)}</p><ul class="ind">${c[k].map((it,i)=>irow(IND[k][i],it[0],esc(it[1]),P[it[0]])).join('')}</ul></section>`};
+  const pil=k=>{const v=c.sc[k];return `<section class="pil"><div class="ph"><h3>${PN[k]}</h3><span class="num">${v}<small>/100</small></span></div><p class="calc m" data-k="${PN[k]}">${sumTxt(c[k].map(i=>P[i[0]]),v)}</p><ul class="ind">${c[k].map((it,i)=>irow(IND[k][i],it[0],esc(it[1]),P[it[0]])).join('')}</ul></section>`};
   const nf=EXC.filter(e=>c.x[e[1]]).length;
   const srcs=c.src.map(s=>SRC[s]),shown=st.allSrc?srcs:srcs.slice(0,3);
   const method=`<div class="method"><p style="margin:0">Indicator points: Good 92, Watch 50, Concern 20. Pillar = average of its four indicators. Overall = average of the three pillars.</p><div class="scroll"><table><thead><tr><th>Pillar</th><th class="n">Good</th><th class="n">Watch</th><th class="n">Concern</th><th class="n">Score</th></tr></thead><tbody>${['E','S','G'].map(k=>{const n=s=>c[k].filter(i=>i[0]===s).length;return `<tr><td>${PN[k]}</td><td class="n">${n('g')}</td><td class="n">${n('w')}</td><td class="n">${n('c')}</td><td class="n">${c.sc[k]}</td></tr>`}).join('')}<tr><td><b>Overall</b></td><td></td><td></td><td></td><td class="n"><b>${c.o} (${c.gr})</b></td></tr></tbody></table></div></div>`;
@@ -559,7 +573,7 @@ ${['E','S','G'].map(pil).join('')}
 <p class="h4">ETF holdings · ${c.etf.length}</p><div class="etfs">${c.etf.map(e=>`<span>${e}</span>`).join('')}</div>
 <div class="meta"><div>Type<b>Stock</b></div><div>Sector<b>${esc(c.sec.split(' · ')[0])}</b></div><div>Market cap<b>${c.cap}</b></div><div>Price<b>${c.px}</b></div></div>
 <p class="stamp">Assessed ${c.as} · Sample data</p>
-<button class="full" id="full" aria-expanded="${st.full}">${st.full?'Hide score table ↑':'Score table →'}</button>
+<button class="full" id="full" aria-expanded="${st.full}">${st.full?'Hide score breakdown ↑':'Score breakdown ↓'}</button>
 ${st.full?method:''}
 <p class="h4">More sample reports</p><div class="srcs">${others}</div>
 </article>`;
@@ -569,7 +583,29 @@ function renderCard(){
   if(st.sample){const c=SAMPLES.find(x=>x.t===st.sample);html=c&&renderSample(c)}
   else if(st.sel&&BY[st.sel])html=renderStock(BY[st.sel]);
   $('card').innerHTML=html||`<div class="card empty"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" class="leafmark"><path d="M12 11.2C12.6 15 13.2 18.4 15.6 21.6" stroke="var(--acc)" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="var(--g)"><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(120 12 11.2)"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(240 12 11.2)"/></g></svg>Pick a stock to see its values report.</div>`;
+  tidy($('card'));
 }
+function tidy(root){
+  const card=root.querySelector('.card');if(!card||card.classList.contains('empty'))return;
+  // hide rows we haven't checked: they aren't part of the score
+  card.querySelectorAll('.ind li').forEach(li=>{const w=li.querySelector('.sw');if(w&&w.textContent==='Not checked')li.remove()});
+  // exclusions: show only what's flagged, the rest on one line
+  card.querySelectorAll('.pil').forEach(sec=>{const h=sec.querySelector('h3');if(!h||h.textContent!=='Industry exclusions')return;
+    const none=[...sec.querySelectorAll('.ind li')].filter(li=>{const w=li.querySelector('.sw');return w&&w.textContent==='None'});
+    const names=none.map(li=>li.querySelector('.il b').textContent);none.forEach(li=>li.remove());
+    const c=sec.querySelector('.calc');if(c)c.remove();
+    const ul=sec.querySelector('.ind');if(ul&&!ul.children.length)ul.remove();
+    if(names.length){const p=document.createElement('p');p.className='nf';p.innerHTML='<span class="sw g">Not flagged</span> '+names.map(esc).join(' · ');sec.appendChild(p)}});
+  // move the math into the score breakdown
+  const ms=[...card.querySelectorAll('.calc.m')],ov=card.querySelector('.calc.ov'),btn=card.querySelector('#full');
+  const box=document.createElement('div');box.className='bdx';
+  if(ov){ov.classList.remove('ov');box.appendChild(ov)}
+  ms.forEach(m=>{m.classList.remove('m');if(m.textContent.trim()){m.innerHTML=`<b>${esc(m.dataset.k)}:</b> `+m.innerHTML;box.appendChild(m)}else m.remove()});
+  if(btn&&st.full)btn.after(box);
+  // long descriptions: two lines, tap to read the rest
+  card.querySelectorAll('.ind li>p,.ctry').forEach(p=>{if(p.scrollHeight>p.clientHeight+3){const host=p.closest('li')||p;host.classList.add('cl')}});
+}
+document.addEventListener('click',e=>{const li=e.target.closest('#card .ind li.cl, #card .ctry.cl');if(li&&!e.target.closest('a,button'))li.classList.toggle('x')});
 function render(){renderList();renderCard()}
 function show(){if(innerWidth<900){const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;$('card').scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})}}
 function select(t){
