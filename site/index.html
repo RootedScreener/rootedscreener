@@ -307,6 +307,12 @@ a.full{display:grid;place-items:center;text-decoration:none}
 .nf{margin:8px 0 0;padding:0 12px;font-size:14px;color:light-dark(#33443e,#b4c6c0)}.nf .sw{display:inline;margin-right:6px}
 .bdx{margin:10px 0 4px;padding:12px 14px;background:var(--panel);border-left:3px solid var(--g);font-size:13.5px;line-height:1.55;font-variant-numeric:tabular-nums}
 .bdx .calc{padding:0;margin:0 0 6px;color:light-dark(#2c3d37,#c3d4ce)}
+
+.trust{margin:10px 2px 0;font-size:13.5px;color:#d9f0e2;display:flex;align-items:center;gap:6px}
+.trust::before{content:"✓";font-weight:800;color:var(--lime)}
+@media(max-width:700px){.trust{font-size:12.5px;align-items:flex-start}}
+
+@media(max-width:560px){.ind li.cl:not(.x) .il::after,.ind li.cl.x .il::after{display:none}.ind li.cl::after{content:"More ▾";grid-column:1/-1;font-size:12px;color:var(--mute);margin-top:-6px}.ind li.cl.x::after{content:"Less ▴"}}
 </style>
 </head>
 <body>
@@ -318,6 +324,7 @@ a.full{display:grid;place-items:center;text-decoration:none}
     <div class="sbar">
       <div class="qwrap"><svg class="qicon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search name or ticker, like AAPL" aria-label="Search stocks" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list"><span class="qspin" id="qspin" aria-hidden="true"></span><div id="sugg" class="sugg" role="listbox" aria-label="Matching stocks" hidden></div></div>
     </div>
+    <p class="trust">Free ratings for every US-listed stock · Built from SEC, EPA and Labor Department records</p>
     <details class="opts" id="opts" open><summary id="optsum">Filters</summary>
     <div class="sb2">
       <select id="sector" aria-label="Sector"><option value="">All sectors</option></select>
