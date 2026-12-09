@@ -198,6 +198,12 @@ ul.peers a .gsq{grid-row:span 2;align-self:center}
 ul.peers b{font-size:14px;font-weight:600;line-height:1.3}ul.peers small{color:var(--mute);font-size:12.5px}
 ul.peers a:hover b{text-decoration:underline}
 .btn{border-radius:6px}
+.pstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 4px}
+.pstrip div{padding:10px 12px;border-radius:7px;background:light-dark(#f2f6f4,#131e1a);border:1px solid light-dark(#e4ece8,#1c2a25)}
+.pstrip span{display:block;font-size:12.5px;color:var(--mute)}
+.pstrip b{font:700 24px "Inter Tight",sans-serif}.pstrip b.g{color:var(--g)}.pstrip b.w{color:var(--w)}.pstrip b.c{color:var(--c)}
+.info{margin:10px 0 0;font-size:14px;padding-left:24px;position:relative;line-height:1.5;color:light-dark(#3f524b,#b4c6c0)}
+.info::before{content:"i";position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;font:700 11px/13px Inter,sans-serif;text-align:center}
 .nf{margin:8px 0 0;padding:0 12px;font-size:14px;color:light-dark(#33443e,#b4c6c0)}.nf .sw{display:inline;margin-right:6px}
 details.bd{margin-top:26px}details.bd p{font-size:14px;font-variant-numeric:tabular-nums}
 details.ms{margin-top:14px;border-top:2px solid var(--g);background:light-dark(#f5f8f7,#121c19)}
@@ -249,8 +255,9 @@ def page(s, rep, peers=()):
         au = rep["kind"] == "Automatic score"
         parts.append(f'<div class="v"><span class="gb {tone(rep["o"])}{" au" if au else ""}">{rep["gr"]}</span><div><b>{rep["o"]}/100 · {WORD[rep["gr"]]} · {rep["kind"]}</b><br><span class="small">'
                      + (E(rep["sum"]) if rep["sum"] else "Built from EPA and SEC records. It catches red flags but can't prove good practices, so the top automatic grade is B. Any research notes below are counted in the score.") + "</span></div></div>")
+        parts.append('<div class="pstrip">' + "".join(f'<div><span>{PN[k]}</span><b class="{tone(rep["sc"][k])}">{rep["sc"][k]}</b></div>' for k in "ESG" if rep["sc"][k] is not None) + "</div>")
         if rep.get("news"):
-            parts.append(f'<p class="note">{E(rep["news"])}</p>')
+            parts.append(f'<p class="info">{E(rep["news"])}</p>')
         ks = [k for k in "ESG" if rep["sc"][k] is not None]
         bd = []
         for k in "ESG":

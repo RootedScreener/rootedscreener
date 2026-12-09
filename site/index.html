@@ -313,6 +313,57 @@ a.full{display:grid;place-items:center;text-decoration:none}
 @media(max-width:700px){.trust{font-size:12.5px;align-items:flex-start}}
 
 @media(max-width:560px){.ind li.cl:not(.x) .il::after,.ind li.cl.x .il::after{display:none}.ind li.cl::after{content:"More ▾";grid-column:1/-1;font-size:12px;color:var(--mute);margin-top:-6px}.ind li.cl.x::after{content:"Less ▴"}}
+
+/* ==== redesign: slimmer green header + light toolbar ==== */
+.top{padding:clamp(18px,2.4vw,30px) 0 22px}
+.top>.in{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.top h1{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.02em;line-height:1.12}
+.top p.lede{margin:8px 0 16px}
+.trust{margin-top:8px}
+.tools{background:light-dark(#f3f6f3,#111a16);border-bottom:1px solid var(--line)}
+.tin{max-width:1240px;margin:0 auto;padding:14px max(5vw,16px) 12px}
+.tools .sb2{margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.tools select{background:light-dark(#fff,#16211d);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:40px;font-size:14.5px}
+.tools .flab{color:var(--ink);font-weight:600;font-size:14px;margin:12px 0 8px}
+.tools .fhint{color:var(--mute);font-weight:400;opacity:1}
+.tools .chips{display:inline-flex;flex-wrap:wrap;gap:6px}
+.tools .av{background:light-dark(#fff,#16211d);color:var(--ink);border:1px solid var(--line);border-radius:999px;min-height:34px;padding:0 13px 0 11px;font-size:14px;font-weight:500;gap:7px}
+.tools .av::before{width:13px;height:13px;border:1.5px solid var(--mute);border-radius:3px}
+.tools .av:hover{border-color:var(--g);background:light-dark(#fff,#16211d)}
+.tools .av[aria-pressed=true]{background:#174f38;color:#fff;border-color:#174f38;font-weight:600}
+.tools .av[aria-pressed=true]::before{content:"✓";color:#fff;background:none;border-color:transparent;font-size:12px;width:auto}
+.clr{background:none;border:0;color:var(--g);font:600 13.5px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;margin-left:6px;min-height:34px;cursor:pointer}
+.rnote{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.rnote span{color:var(--mute);margin-right:2px}
+.rnote a{padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:light-dark(#fff,#16211d);color:var(--ink);text-decoration:none;font-weight:500}
+.rnote a:hover{border-color:var(--g)}
+.asof{margin:10px 0 0;font-size:12.5px;color:var(--mute)}
+/* list rows: one line each */
+.row{padding:9px 12px 9px 10px;grid-template-columns:26px minmax(0,1fr) auto}
+.row .gsq,.pc .gsq{width:24px;height:24px;font-size:13px}
+.rt b,.rt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt small .tkr{font-weight:700;color:var(--ink);letter-spacing:.02em}
+.rtag{font-style:normal;font-size:11px;font-weight:600;color:var(--g);border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:8px;vertical-align:2px}
+.capv{text-align:right}.capv small{display:block;font-size:12px;color:var(--mute)}
+.gsq.g{background:#2f8557}.gsq.w{background:#c08a1e}.gsq.c{background:#b4553f}
+.gsq.au.g{color:#2f8557;background:none}.gsq.au.w{color:#c08a1e;background:none}.gsq.au.c{color:#b4553f;background:none}
+/* report header */
+.pstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 4px}
+.pstrip div{padding:10px 12px;border-radius:7px;background:light-dark(#f2f6f4,#131e1a);border:1px solid light-dark(#e4ece8,#1c2a25)}
+.pstrip span{display:block;font-size:12.5px;color:var(--mute)}
+.pstrip b{font:700 24px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.pstrip b.g{color:var(--g)}.pstrip b.w{color:var(--w)}.pstrip b.c{color:var(--c)}
+.info{margin:10px 0 0;font-size:13.5px;color:light-dark(#3f524b,#b4c6c0);padding-left:24px;position:relative;line-height:1.5}
+.info::before{content:"i";position:absolute;left:0;top:1px;width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;font:700 11px/13px Inter,sans-serif;text-align:center}
+@media(max-width:700px){
+  .tools .opts{border:1px solid var(--line);background:light-dark(#fff,#16211d)}
+  .tools .opts>summary{color:var(--ink)}
+  .tools .opts .sb2,.tools .opts .flab,.tools .opts .chips{margin-left:12px;margin-right:12px}
+  .tools .clr{margin-left:12px}
+  .pstrip b{font-size:20px}
+  .tools .rnote{display:none}
+  .tools .sb2 select{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
@@ -325,6 +376,10 @@ a.full{display:grid;place-items:center;text-decoration:none}
       <div class="qwrap"><svg class="qicon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search name or ticker, like AAPL" aria-label="Search stocks" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list"><span class="qspin" id="qspin" aria-hidden="true"></span><div id="sugg" class="sugg" role="listbox" aria-label="Matching stocks" hidden></div></div>
     </div>
     <p class="trust">Free ratings for every US-listed stock · Built from SEC, EPA and Labor Department records</p>
+
+  </div>
+</header>
+<div class="tools"><div class="tin">
     <details class="opts" id="opts" open><summary id="optsum">Filters</summary>
     <div class="sb2">
       <select id="sector" aria-label="Sector"><option value="">All sectors</option></select>
@@ -332,11 +387,11 @@ a.full{display:grid;place-items:center;text-decoration:none}
       <select id="show" aria-label="Which stocks"><option value="">All stocks</option><option value="rated">Full reports only</option></select>
     </div>
     <p class="flab">I want to avoid: <span class="fhint">flags these stocks in your results; it doesn't change anyone's grade</span></p>
-    <div class="chips" id="avoid"></div>
+    <div class="chips" id="avoid"></div><button type="button" class="clr" id="clr">Clear all</button>
     </details>
-    <p class="note">Full reports so far: <a href="#aapl">Apple</a>, <a href="#msft">Microsoft</a>, <a href="#nvda">Nvidia</a>, <a href="#tsla">Tesla</a>, <a href="#amzn">Amazon</a>, <a href="#googl">Alphabet</a>, <a href="#meta">Meta</a>, <a href="#wmt">Walmart</a> and <a href="#amd">AMD</a>. Every other stock gets an automatic score (outlined grade) from public records, and some have research notes too.</p>
-  </div>
-</header>
+    <p class="rnote"><span>Researched reports:</span> <a href="#aapl">Apple</a><a href="#msft">Microsoft</a><a href="#nvda">Nvidia</a><a href="#tsla">Tesla</a><a href="#amzn">Amazon</a><a href="#googl">Alphabet</a><a href="#meta">Meta</a><a href="#wmt">Walmart</a><a href="#amd">AMD</a></p>
+    <p class="asof" id="asof"></p>
+  </div></div>
 
 <main>
   <section aria-label="Results">
@@ -389,6 +444,7 @@ const hue=t=>[...t].reduce((h,ch)=>(h*31+ch.charCodeAt(0))%360,7);
 const ini=n=>n.replace(/[^A-Za-z0-9 &]/g,' ').split(/[\s&]+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?';
 const money=m=>!m?'—':m>=1e6?'$'+(m/1e6).toFixed(2)+'T':m>=1e3?'$'+(m/1e3).toFixed(1)+'B':'$'+Math.round(m)+'M';
 const hashOf=t=>t.toLowerCase().replace(/\./g,'-');
+const PN_REV={Environmental:'E',Social:'S',Governance:'G'};
 const SW={g:'Good',k:'Clear',w:'Watch',c:'Concern',n:'Not checked'},SC={g:'g',k:'g',w:'w',c:'c',n:'n'};
 const XW={E:{k:'Low',w:'Elevated',c:'Very high'},S:{k:'Typical',w:'Elevated',c:'Very high'}};
 const irow=(label,code,text,pts,word,sub)=>`<li><div class="il"><b>${label}</b><span class="sw ${SC[code]||'n'}">${word||SW[code]||''}</span>${sub?`<small>${sub}</small>`:''}</div><p>${text}</p><span class="pt ${SC[code]||'n'}">${pts==null||pts===''?'':pts}</span></li>`;
@@ -461,7 +517,7 @@ const logo=(t,n,big)=>`<span class="logo${big?' big':''}" style="--h:${hue(t)}" 
 function renderAvoid(){
   $('avoid').innerHTML=EXC.map(([k,,l])=>`<button class="av" data-k="${k}" aria-pressed="${st.avoid.has(k)}">${l}</button>`).join('');
   const on=EXC.filter(([k])=>st.avoid.has(k)).map(([,,l])=>l.replace(' & firearms',''));
-  $('optsum').innerHTML=`<b>Filters</b><span>${on.length?'Avoiding '+esc(on.join(', ')):'Not avoiding any industries'}</span>`;
+  $('clr').hidden=!st.avoid.size;$('optsum').innerHTML=`<b>Filters</b><span>${on.length?'Avoiding '+esc(on.join(', ')):'Not avoiding any industries'}</span>`;
 }
 function rank(s,q){
   const t=s[0].toLowerCase(),n=s[1].toLowerCase();
@@ -483,7 +539,7 @@ function renderList(){
   const [r,nb]=results();
   $('count').textContent=`${r.length.toLocaleString()} ${r.length===1?'stock':'stocks'}`+(nb?` · ${nb.toLocaleString()} flagged by your filters`:'')+(r.length>st.shown?` · showing ${st.shown}`:'');
   const vis=r.slice(0,st.shown);
-  $('list').innerHTML=r.length?vis.map(s=>{const h=hits(s),on=s[0]===st.sel&&!st.sample;const fr=repOf(s[0]),p=fr||autoOf(s[0]);return `<button class="row${on?' on':''}${h.length?' ex':''}" data-t="${esc(s[0])}" aria-pressed="${on}">${p?sq(p.gr,p.o,!fr):'<span class="gsq n">–</span>'}<span class="rt"><b>${esc(s[1])}</b><small>${esc(s[0])}${s[3]?' · '+esc(s[3]):''}</small>${h.length?`<em class="tag">Avoid: ${esc(h.join(', '))}</em>`:''}</span><span class="capv"><b>${s[4]!=null?'$'+s[4].toFixed(2):'—'}</b>${money(s[5])}</span></button>`}).join('')+(r.length>st.shown?`<button class="showmore" id="moreRows">Show ${Math.min(PAGE,r.length-st.shown)} more</button>`:''):`<div class="empty">No stocks match “${esc(st.q)}”. Try the company name or its ticker.</div>`;
+  $('list').innerHTML=r.length?vis.map(s=>{const h=hits(s),on=s[0]===st.sel&&!st.sample;const fr=repOf(s[0]),p=fr||autoOf(s[0]);return `<button class="row${on?' on':''}${h.length?' ex':''}" data-t="${esc(s[0])}" aria-pressed="${on}">${p?sq(p.gr,p.o,!fr):'<span class="gsq n">–</span>'}<span class="rt"><b>${esc(s[1])}${fr?'<i class="rtag">Researched</i>':''}</b><small><span class="tkr">${esc(s[0])}</span>${s[3]?' · '+esc(s[3]):''}</small>${h.length?`<em class="tag">Avoid: ${esc(h.join(', '))}</em>`:''}</span><span class="capv"><b>${s[4]!=null?'$'+s[4].toFixed(2):'—'}</b><small>${money(s[5])} mkt cap</small></span></button>`}).join('')+(r.length>st.shown?`<button class="showmore" id="moreRows">Show ${Math.min(PAGE,r.length-st.shown)} more</button>`:''):`<div class="empty">No stocks match “${esc(st.q)}”. Try the company name or its ticker.</div>`;
 }
 function excRows(flagOf,txt){
   return EXC.map(([k,,l])=>{const f=flagOf(k);return irow(l,f?'c':'k',f?esc(txt(k))+(st.avoid.has(k)?' <strong class="you">You avoid this.</strong>':''):(k==='z'?'Not on the official lists we check.':'No match in the automatic industry screen.'),'',f?'Flagged':'None')}).join('');
@@ -603,6 +659,11 @@ function tidy(root){
     const c=sec.querySelector('.calc');if(c)c.remove();
     const ul=sec.querySelector('.ind');if(ul&&!ul.children.length)ul.remove();
     if(names.length){const p=document.createElement('p');p.className='nf';p.innerHTML='<span class="sw g">Not flagged</span> '+names.map(esc).join(' · ');sec.appendChild(p)}});
+  // header: one score, pillar strip, news as a quiet info line
+  const vd=card.querySelector('.verdict');
+  if(vd){const ps=[...card.querySelectorAll('.pil')].map(sec=>{const h=sec.querySelector('h3'),n=sec.querySelector('.num');return h&&PN_REV[h.textContent]&&n?[h.textContent,parseInt(n.textContent)]:null}).filter(x=>x&&!isNaN(x[1]));
+    if(ps.length){const d=document.createElement('div');d.className='pstrip';d.innerHTML=ps.map(([n,v])=>`<div><span>${esc(n)}</span><b class="${tone(v)}">${v}</b></div>`).join('');vd.after(d)}
+    const nb=st.sample?null:card.querySelector('.ch + .sampleb');if(nb){nb.className='info';(card.querySelector('.pstrip')||vd).after(nb)}}
   // move the math into the score breakdown
   const ms=[...card.querySelectorAll('.calc.m')],ov=card.querySelector('.calc.ov'),btn=card.querySelector('#full');
   const box=document.createElement('div');box.className='bdx';
@@ -655,6 +716,7 @@ $('sugg').addEventListener('mousedown',e=>{const b=e.target.closest('button');if
 $('sector').addEventListener('change',e=>{st.sector=e.target.value;st.shown=PAGE;renderList()});
 $('sort').addEventListener('change',e=>{st.sort=e.target.value;st.shown=PAGE;renderList()});
 $('avoid').addEventListener('click',e=>{const b=e.target.closest('.av');if(!b)return;const k=b.dataset.k;st.avoid.has(k)?st.avoid.delete(k):st.avoid.add(k);renderAvoid();render();try{localStorage.setItem('rooted-avoid2',JSON.stringify([...st.avoid]))}catch(_){}});
+$('clr').addEventListener('click',()=>{st.avoid.clear();renderAvoid();render();try{localStorage.setItem('rooted-avoid2','[]')}catch(_){}});
 $('list').addEventListener('click',e=>{if(e.target.closest('#moreRows')){st.shown+=PAGE;renderList();return}const r=e.target.closest('.row');if(r)select(r.dataset.t)});
 $('card').addEventListener('click',e=>{
   if(e.target.closest('#close')){st.sel=null;st.sample=null;render();return}
@@ -670,6 +732,7 @@ const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json
 Promise.all([getJ('stocks.json'),getJ('reports.json').catch(()=>({})),getJ('auto.json').catch(()=>({}))]).then(([d,rp,au])=>{
   AUTO=au&&typeof au==='object'?au:{};
   const m=AUTO._meta;if(m&&typeof m==='object'){if(m.price_date)PRICE_DATE=String(m.price_date);if(m.date)AUTO_DATE=String(m.date);if(m.epa_year)EPA_YEAR=String(m.epa_year)}
+  $('asof').textContent=`Data as of ${AUTO_DATE} · Sources: SEC, EPA, Department of Labor · For research, not investment advice`;
   NOTES=(rp&&rp._notes&&typeof rp._notes==='object')?rp._notes:{};TIES=(rp&&rp._ties&&typeof rp._ties==='object')?rp._ties:{};TSRC=(rp&&rp._tsrc&&typeof rp._tsrc==='object')?rp._tsrc:{};
   REP={};for(const k of Object.keys(rp||{})){const r=rp[k];if(r&&Array.isArray(r.E)&&Array.isArray(r.S)&&Array.isArray(r.G))REP[k]=scoreRep(Object.assign({x:{},src:[]},r))}
   ALL=d.filter(s=>Array.isArray(s)&&typeof s[0]==='string');BY={};ALL.forEach(s=>BY[s[0]]=s);
