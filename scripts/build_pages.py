@@ -149,77 +149,77 @@ def auto_report(t):
             "as": meta.get("date", ""), "cik": a.get("c"), "x": a.get("x", "")}
 
 LEAF = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.2C12.6 15 13.2 18.4 15.6 21.6" stroke="#cdeebf" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="#eafbe0"><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(120 12 11.2)"/><path d="M12 11.2C8.6 8.7 7.2 6.4 8.4 4.5C9.4 3 11.3 3.2 12 4.7C12.7 3.2 14.6 3 15.6 4.5C16.8 6.4 15.4 8.7 12 11.2Z" transform="rotate(240 12 11.2)"/></g></svg>'
-CSS = """:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1411);--ink:light-dark(#0f201b,#e7f0ec);--mute:light-dark(#566a63,#9db1aa);--line:light-dark(#dde6e2,#22322d);--panel:light-dark(#f5f9f7,#111c19);--band:#0f6e3e;--g:light-dark(#1a8f4c,#52cc8a);--gb:light-dark(#e2f4e9,#14301f);--w:light-dark(#a86a12,#e5ab4e);--wb:light-dark(#fbefd9,#33281a);--c:light-dark(#cc4330,#ff806b);--cb:light-dark(#fde5df,#3a1d18)}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
-a{color:light-dark(#0f6e3e,#86dbb8)}h1,h2{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
-.top{background:var(--band);color:#fff;padding:18px max(5vw,16px)}.top a{color:#e6f5c8;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
-main{max-width:820px;margin:0 auto;padding:28px max(5vw,16px) 48px}h1{font-size:clamp(28px,4vw,40px)}
-.sub{color:var(--mute);margin:8px 0 20px}.v{display:flex;gap:16px;align-items:center;margin:0 0 8px}
-.gb{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font:700 34px "Inter Tight",sans-serif;flex:none}
-.gb.g{background:var(--gb);color:var(--g)}.gb.w{background:var(--wb);color:var(--w)}.gb.c{background:var(--cb);color:var(--c)}.gb.au{background:transparent;border:2px solid currentColor}
-.note{background:var(--wb);color:var(--w);border-radius:10px;padding:10px 14px;margin:16px 0}
-.warn{background:var(--cb);color:var(--c);border-radius:10px;padding:10px 14px;margin:16px 0}
-section{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px;margin-top:14px}h2{font-size:20px}
-ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;align-items:start}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px;justify-self:start}
-.chip.g,.chip.k{background:var(--gb);color:var(--g)}.chip.w{background:var(--wb);color:var(--w)}.chip.c{background:var(--cb);color:var(--c)}.chip.n{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
-li p{margin:0;font-size:15px;color:var(--mute)}.btn{display:inline-block;margin-top:20px;background:var(--band);color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;text-decoration:none}
-.small{font-size:14px;color:var(--mute)}@media(max-width:600px){li{grid-template-columns:minmax(0,1fr)}}
-.gb{border-radius:6px;width:60px;height:60px;font-size:30px}
-.v b{font-size:17px}
-.ov{margin:14px 0 0;padding:10px 12px;background:var(--panel);border-left:3px solid var(--g);font-size:14px;color:light-dark(#2c3d37,#c3d4ce);line-height:1.5}
-.ov b{color:var(--ink)}
-section{background:none;border:0;border-radius:0;padding:0;margin-top:26px}
-.ph{display:flex;align-items:baseline;gap:10px;background:light-dark(#e8f1ed,#18261f);border-top:2px solid var(--g);padding:10px 12px}
-.ph h2{font-size:18px}
-.num{margin-left:auto;font:700 22px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.num small{font:500 13px Inter,sans-serif;color:var(--mute);margin-left:2px}
-.num.sm{font:600 14px Inter,sans-serif;color:var(--mute)}
-.calc{margin:6px 0 2px;padding:0 12px;font-size:13.5px;color:light-dark(#3f524b,#a9bdb5);font-variant-numeric:tabular-nums}
-section>ul{gap:4px;margin-top:6px}
-section>ul>li{grid-template-columns:170px minmax(0,1fr) 38px;gap:14px;padding:10px 12px;border-radius:5px;background:light-dark(#f5f8f7,#121c19);border-left:3px solid transparent}
-section>ul>li:nth-child(even){background:light-dark(#edf3f0,#16221e)}
-li.rw{border-left-color:var(--w)}li.rc{border-left-color:var(--c)}
-.il b{display:block;font-size:14px;font-weight:600;line-height:1.3}
+CSS = """:root{color-scheme:light dark;--bg:light-dark(#fff,#121514);--ink:light-dark(#1d2321,#e4e8e6);--mute:light-dark(#5d6763,#9aa39f);--line:light-dark(#e1e5e3,#2a302e);--brand:#1e5c3f;--g:light-dark(#2a7448,#62b98a);--w:light-dark(#8f640d,#d4a44a);--c:light-dark(#a0412d,#e07d66);--link:light-dark(#1e5c3f,#7cc9a0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+a{color:var(--link);text-underline-offset:2px}
+h1,h2{font-family:inherit;font-weight:600;letter-spacing:-.01em;line-height:1.2;margin:0}
+.top{background:var(--brand);padding:16px max(4vw,16px)}
+.top a{color:#fff;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+main{max-width:780px;margin:0 auto;padding:28px max(4vw,16px) 56px}
+h1{font-size:clamp(24px,3.4vw,32px)}
+.sub{color:var(--mute);margin:6px 0 20px}
+.small{font-size:13px;color:var(--mute)}
+.v{display:flex;gap:14px;align-items:flex-start;margin:0}
+.v b{font-size:15px;font-weight:600}
+.gb{display:grid;place-items:center;width:44px;height:44px;border-radius:2px;font:600 22px Inter,sans-serif;flex:none;color:light-dark(#fff,#121514)}
+.gb.g{background:var(--g)}.gb.w{background:var(--w)}.gb.c{background:var(--c)}
+.gb:not(.au){color:light-dark(#fff,#121514)}.gb.au{background:none;border:2px solid currentColor}.gb.au.g{color:var(--g)}.gb.au.w{color:var(--w)}.gb.au.c{color:var(--c)}
+.g{color:var(--g)}.w{color:var(--w)}.c{color:var(--c)}
+.pstrip{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pstrip div{padding:10px 0 10px 14px;border-left:1px solid var(--line)}.pstrip div:first-child{padding-left:0;border-left:0}
+.pstrip span{display:block;font-size:12.5px;color:var(--mute)}
+.pstrip b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.info,.note{margin:12px 0 0;font-size:14px;color:var(--mute)}
+.warn{margin:12px 0 0;font-size:14px;color:var(--c)}
+section{margin-top:30px}
+.ph{display:flex;align-items:baseline;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+.ph h2{font-size:16px}
+.num{margin-left:auto;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+.num small{font-weight:400;font-size:12px;color:var(--mute)}
+.num.sm{font-weight:400;font-size:13px;color:var(--mute)}
+.calc{margin:6px 0 0;font-size:13px;color:var(--mute)}
+ul{list-style:none;margin:0;padding:0}
+section>ul>li{display:grid;grid-template-columns:170px minmax(0,1fr) 34px;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+section>ul>li:last-child{border-bottom:0}
+.il b{display:block;font-weight:500;font-size:14px;line-height:1.35}
 .il small{display:block;font-size:12px;color:var(--mute)}
-.sw{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.sw{display:block;font-size:13px}
 .sw.g,.pt.g{color:var(--g)}.sw.w,.pt.w{color:var(--w)}.sw.c,.pt.c{color:var(--c)}.sw.n,.pt.n{color:var(--mute)}
-li p{color:light-dark(#33443e,#b4c6c0);font-size:14px}
-.pt{text-align:right;font:600 15px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
-.links{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 12px;font-size:14px}
-.links a{text-underline-offset:3px}
-section>p:not([class]){padding:0 12px;margin:8px 0 0}
-.gsq{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:4px;font:700 15px "Inter Tight",sans-serif;color:light-dark(#fff,#08130f);background:var(--line);flex:none}
+li p{margin:0;font-size:14px;color:light-dark(#3a423f,#c2c9c6)}
+.pt{text-align:right;font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
+section>p:not([class]){margin:8px 0 0}
+.nf{margin:8px 0 0;font-size:14px;color:var(--mute)}.nf .sw{display:inline;margin-right:6px}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:8px 0 0}
+.gsq{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:2px;font:600 12px Inter,sans-serif;color:light-dark(#fff,#121514);flex:none}
 .gsq.g{background:var(--g)}.gsq.w{background:var(--w)}.gsq.c{background:var(--c)}
 .gsq.au{background:none;border:1.5px solid currentColor}.gsq.au.g{color:var(--g)}.gsq.au.w{color:var(--w)}.gsq.au.c{color:var(--c)}
-ul.peers{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-ul.peers li{display:block;padding:0;grid-template-columns:none}
-ul.peers a{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;padding:10px 12px;text-decoration:none;color:var(--ink)}
+.gsq.n,.gsq:not(.g):not(.w):not(.c){color:var(--mute);background:none}
+ul.peers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:24px}
+ul.peers>li{display:block;padding:0;border:0}
+ul.peers a{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:10px;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
 ul.peers a .gsq{grid-row:span 2;align-self:center}
-ul.peers b{font-size:14px;font-weight:600;line-height:1.3}ul.peers small{color:var(--mute);font-size:12.5px}
-ul.peers a:hover b{text-decoration:underline}
-.btn{border-radius:6px}
-.pstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 4px}
-.pstrip div{padding:10px 12px;border-radius:7px;background:light-dark(#f2f6f4,#131e1a);border:1px solid light-dark(#e4ece8,#1c2a25)}
-.pstrip span{display:block;font-size:12.5px;color:var(--mute)}
-.pstrip b{font:700 24px "Inter Tight",sans-serif}.pstrip b.g{color:var(--g)}.pstrip b.w{color:var(--w)}.pstrip b.c{color:var(--c)}
-.info{margin:10px 0 0;font-size:14px;padding-left:24px;position:relative;line-height:1.5;color:light-dark(#3f524b,#b4c6c0)}
-.info::before{content:"i";position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;font:700 11px/13px Inter,sans-serif;text-align:center}
-.nf{margin:8px 0 0;padding:0 12px;font-size:14px;color:light-dark(#33443e,#b4c6c0)}.nf .sw{display:inline;margin-right:6px}
-details.bd{margin-top:26px}details.bd p{font-size:14px;font-variant-numeric:tabular-nums}
-details.ms{margin-top:14px;border-top:2px solid var(--g);background:light-dark(#f5f8f7,#121c19)}
-details.ms>summary{cursor:pointer;list-style:none;display:flex;align-items:center;padding:12px 14px;background:light-dark(#e8f1ed,#18261f)}
+ul.peers b{font-size:14px;font-weight:500}ul.peers small{color:var(--mute);font-size:12.5px}
+ul.peers a:hover b{color:var(--link)}
+details.ms{margin-top:26px}
+details.ms>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;padding-bottom:6px;border-bottom:1px solid var(--ink)}
 details.ms>summary::-webkit-details-marker{display:none}
-details.ms>summary::after{content:"+";margin-left:auto;font:600 20px Inter,sans-serif;color:var(--mute)}
-details.ms[open]>summary::after{content:"–"}
-details.ms>p,details.ms>ul{margin:12px 14px}details.ms>ul{padding-bottom:4px}
-details.ms li{background:none;padding:4px 0;grid-template-columns:150px minmax(0,1fr)}
-.dir h2{margin-top:26px;padding:8px 12px;background:light-dark(#e8f1ed,#18261f);border-top:2px solid var(--g);font-size:18px}
-.dir ul{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 14px;margin-top:6px}
-.dir li{display:block}
-.dir a{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:6px 4px;text-decoration:none;color:var(--ink);font-size:14px}
-.dir a:hover span{text-decoration:underline}.dir small{color:var(--mute)}
-.az{display:flex;flex-wrap:wrap;gap:4px 10px;font-weight:600}
-@media(max-width:600px){section>ul>li{grid-template-columns:minmax(0,1fr) 34px;grid-template-areas:"l p" "t t"}.il{grid-area:l}.pt{grid-area:p}section>ul>li>p{grid-area:t}}"""
+details.ms>summary h2{font-size:16px}
+details.ms>summary::after{content:"Show";margin-left:auto;font-size:13px;color:var(--link)}
+details.ms[open]>summary::after{content:"Hide"}
+details.ms>p{margin:10px 0 0;font-size:14.5px}
+details.ms>ul>li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+details.ms>ul>li:last-child{border-bottom:0}
+details.bd p{font-size:14px;font-variant-numeric:tabular-nums}
+.chip{font-weight:500;font-size:14px}
+.ov{margin:18px 0 0;font-size:14.5px;padding-left:12px;border-left:2px solid var(--g)}
+.btn{display:inline-block;margin-top:28px;color:var(--link);font-weight:500;text-decoration:underline}
+.az{display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:500;margin:0 0 8px}
+.dir h2{margin-top:28px;padding-bottom:6px;border-bottom:1px solid var(--ink);font-size:16px}
+.dir ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));column-gap:24px}
+.dir a{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}
+.dir a:hover span{color:var(--link)}.dir small{color:var(--mute)}
+@media(max-width:600px){section>ul>li{grid-template-columns:minmax(0,1fr) 34px;grid-template-areas:"l p" "t t";gap:4px 12px}.il{grid-area:l}.pt{grid-area:p}section>ul>li>p{grid-area:t}details.ms>ul>li{grid-template-columns:minmax(0,1fr)}.pstrip b{font-size:19px}}"""
 
 def row(st, lab, txt, pts=None, word=None, sub=None, raw=False):
     cls = {"g": "g", "k": "g", "w": "w", "c": "c"}.get(st, "n")
@@ -299,7 +299,7 @@ def page(s, rep, peers=()):
         parts.append(f"<section><div class=\"ph\"><h2>Similar companies</h2></div><p class=\"calc\">Other {E(industry or sector or 'companies')} stocks, highest score first.</p><ul class=\"peers\">"
                      + "".join(f'<li><a href="/stock/{slug(ps[0])}/">{sq(pr) if pr else "<span class=gsq>–</span>"}<b>{E(ps[1])}</b><small>{E(ps[0])}{" · " + str(pr["o"]) + "/100" if pr else ""}</small></a></li>' for ps, pr in peers)
                      + "</ul></section>")
-    parts.append(f'<a class="btn" href="/#{slug(t)}">Open {E(t)} in the screener →</a>')
+    parts.append(f'<a class="btn" href="/#{slug(t)}">Open {E(t)} in the screener</a>')
     parts.append(f'<p class="small" style="margin-top:28px">Updated {E(rep["as"] if rep else meta.get("date", ""))}. Ethical Stock Check is for information only and is not investment advice. <a href="/methodology/">How we rate stocks</a>.</p></main></body></html>')
     return "".join(parts)
 
@@ -311,7 +311,7 @@ METHOD = """
 <p>Ethical Stock Check is an independent, free tool for people who want their investments to match their values. It covers every common stock and ADR listed on the Nasdaq, NYSE and NYSE American, the same stocks you can buy on apps like SoFi and Robinhood.</p>
 <p>No company pays to be listed, rated or left out, and the ratings are never for sale. Every rating links to its sources so you can check them yourself.</p></details>
 <details class="ms" open><summary><h2>Two kinds of ratings</h2></summary>
-<p><b>Researched reports</b> (solid grade badges) are written by reading company filings, sustainability reports, government records and news. Each pillar (Environmental, Social, Governance) has four indicators, plus right to repair under Social where it applies. Each indicator is rated Good (92 points), Watch (50) or Concern (20). The pillar score is the average of its indicators, and the overall score is the average of the three pillars. Indicators we haven't checked yet are left out, and a report covering fewer than 10 indicators is labeled preliminary.</p>
+<p><b>Researched reports</b> (solid grade badges) are written by reading company filings, sustainability reports, government records and news. Each pillar (Environmental, Social, Governance) has four indicators, plus right to repair under Social where it applies. Each indicator is rated Good (92 points), Watch (50) or Concern (20). The pillar score is the average of its indicators, and the overall score is the average of the three pillars. Indicators we haven't checked yet are left out of the average.</p>
 <p><b>Automatic scores</b> (outlined grade badges) cover every other stock and update every night from public government records. A check with no red flag scores 70, a Watch 50 and a Concern 20, the same Watch and Concern points as researched reports. Industry risk counts for half of the Environmental and Social pillars, the way major ESG raters weigh exposure: high-impact industries such as oil, chemicals, mining, airlines and heavy manufacturing, and high-labor-risk industries such as construction, meatpacking, warehousing and retail, start lower. Where we've added research notes, they count too (Good 92, Watch 50, Concern 20). Because records can show problems more easily than they can prove good practices, an automatic score tops out at B until a full report is written.</p>
 <p>Grades: A is 80 and up, B 68 to 79, C 55 to 67, D 40 to 54, F below 40.</p></details>
 <details class="ms"><summary><h2>What the automatic checks look at</h2></summary><ul>
@@ -332,7 +332,7 @@ METHOD = """
 <p>Stock lists and prices: daily Nasdaq, NYSE and NYSE American listings. <a href="https://www.sec.gov/edgar/search/" rel="noopener">SEC EDGAR</a> filings. <a href="https://ghgdata.epa.gov/ghgp/" rel="noopener">EPA Greenhouse Gas Reporting Program</a>. <a href="https://enforcedata.dol.gov/" rel="noopener">Department of Labor</a> OSHA and Wage and Hour enforcement data. <a href="https://www.ohchr.org/en/hr-bodies/hrc/regular-sessions/session31/database-hrc3136" rel="noopener">UN Human Rights Office database</a>. <a href="https://www.dhs.gov/uflpa-entity-list" rel="noopener">DHS UFLPA Entity List</a>. <a href="https://pirg.org/edfund/resources/failing-the-fix-2026/" rel="noopener">U.S. PIRG Failing the Fix</a>.</p></details>
 <details class="ms"><summary><h2>Not investment advice</h2></summary>
 <p>Ethical Stock Check is for information only. It is not investment, financial, legal or tax advice, and it doesn't recommend buying or selling any security. Ratings reflect public information that may be incomplete or out of date. Do your own research or talk to a licensed financial advisor before investing.</p></details>
-<a class="btn" href="/">Search a stock →</a>
+<a class="btn" href="/">Search a stock</a>
 """
 mtitle = "Methodology & About | Ethical Stock Check"
 mdesc = "How Ethical Stock Check rates every US stock on environmental, social and governance practices and industry exclusions, where the data comes from, and its limits."
@@ -392,7 +392,7 @@ dirhtml = [head("All Stocks A–Z: Ethical Ratings | Ethical Stock Check", f"Bro
 for c in keys:
     dirhtml.append(f'<h2 id="l-{c if c != "#" else "num"}">{c}</h2><ul>' + "".join(
         f'<li><a href="/stock/{slug(x[0])}/">{sq(REPS[x[0]]) if REPS.get(x[0]) else "<span class=gsq>–</span>"}<span>{E(x[1])} <small>{E(x[0])}</small></span></a></li>' for x in groups[c]) + "</ul>")
-dirhtml.append('</div><a class="btn" href="/">Search a stock →</a></main></body></html>')
+dirhtml.append('</div><a class="btn" href="/">Search a stock</a></main></body></html>')
 os.makedirs(os.path.join(site, "stocks"), exist_ok=True)
 open(os.path.join(site, "stocks", "index.html"), "w").write("".join(dirhtml))
 urls.insert(2, base + "/stocks/")
@@ -415,7 +415,7 @@ def pcard(x):
 links = "".join(pcard(x) for x in popular)
 ip = os.path.join(site, "index.html")
 ih = open(ip).read()
-ih = ih.replace("<!--POPULAR-->", f'<div class="in pop"><div class="poph"><h3>Popular stocks</h3><a href="/stocks/">Browse all {len(stocks):,} stocks →</a></div><div class="pgrid">{links}</div></div>')
+ih = ih.replace("<!--POPULAR-->", f'<div class="in pop"><div class="poph"><h3>Popular stocks</h3><a href="/stocks/">Browse all {len(stocks):,} stocks</a></div><div class="pgrid">{links}</div></div>')
 ih = ih.replace("<!--HEADEXTRA-->", f'<link rel="canonical" href="{base}/"><meta property="og:title" content="Ethical Stock Check: ethical stock screener"><meta property="og:url" content="{base}/">')
 open(ip, "w").write(ih)
 print(len(urls) - 1, "stock pages written")
