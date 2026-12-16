@@ -249,6 +249,30 @@ main{max-width:1200px;margin:0 auto;padding:20px max(4vw,16px) 48px;display:grid
   .pgrid{grid-template-columns:1fr 1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:2s!important}}
+
+/* ---- green accents: brand color carried through the page, still flat ---- */
+:root{--tint:light-dark(#edf5f0,#15211b);--tint2:light-dark(#dcebe2,#1b2b23);--rule:light-dark(#1e5c3f,#4f9c74)}
+.tools{background:var(--tint);border-bottom:1px solid var(--tint2)}
+select{border-color:light-dark(#c9ddd1,#2c4034)}
+.rnote a{color:var(--link)}
+#list{border-top:2px solid var(--rule)}
+.row:hover{background:var(--tint)}
+.row.on{background:var(--tint);box-shadow:inset 3px 0 0 var(--rule)}
+.gsq.au,.mg.au,.gbig.au{border-width:0}
+.gsq.au.g,.mg.au.g,.gbig.au.g{background:light-dark(#dcebe2,#1d3a2b)}
+.gsq.au.w,.mg.au.w,.gbig.au.w{background:light-dark(#f4e9d2,#3a2f19)}
+.gsq.au.c,.mg.au.c,.gbig.au.c{background:light-dark(#f5e0da,#3d231d)}
+.ch h2{color:var(--rule)}
+.pstrip{border-top:2px solid var(--rule);background:var(--tint);border-bottom:0}
+.pstrip div{padding-left:14px;border-left-color:var(--tint2)}
+.pstrip div:first-child{padding-left:14px}
+.ph{border-bottom:2px solid var(--rule)}
+.ph h3{color:var(--rule)}
+.full{border-top:2px solid var(--rule)}
+.poph{border-bottom:2px solid var(--rule)}.poph h3{color:var(--rule)}
+.foot{background:var(--tint);border-top:2px solid var(--rule)}
+.foot h3{color:var(--rule)}
+@media(max-width:700px){.tools{background:var(--tint)}}
 </style>
 
 
